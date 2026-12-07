@@ -17,4 +17,12 @@ For biodiversity reporting, preserve observation counts and field effort separat
 
 ## Status
 
-Protocol drafted. An independent field collection and its annotations are pending. The new iNaturalist training intake is separate from this test.
+### Bengaluru photo check
+
+iNaturalist place `32239` (Bangalore, Karnataka) yielded 12 Common Kingfisher and 40 White-throated Kingfisher observations under the CC BY/CC0 photo filter. After excluding photo IDs, observations and contributors from both previous intakes, two Common Kingfisher observations and one White-throated Kingfisher observation remained before preview checks. [iNaturalist API](https://api.inaturalist.org/v2/docs/), [photo licensing](https://help.inaturalist.org/en/support/solutions/articles/151000169918).
+
+Collected and visually reviewed one photo per species for a sanity check. The saved six-class model correctly identified the perched White-throated Kingfisher and labeled the small Common Kingfisher in flight as Asian Green Bee-eater. The latter expected label comes from the public observation. Both checked photos passed overlap checks against the pilot and expansion manifests. Two photos demonstrate individual outcomes and provide no useful accuracy estimate. The evaluated photos should be excluded from subsequent training collections.
+
+The local batch and review are stored under `datasets/raw/inat-bengaluru-smoke-v1/` and `datasets/manifests/bengaluru-smoke-v1-review.json`. The saved predictions are in `runs/bengaluru-smoke-v1/predictions.json`. [Evaluation script](../ml/evaluate_local.py)
+
+Original Bengaluru field sessions and annotations are pending. The iNaturalist checks do not carry the survey-effort data required for the ecology report.

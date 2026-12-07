@@ -10,22 +10,25 @@ from torch import nn
 from pilot_model import PREPROCESS, WEIGHTS, load_backbone, read_image
 
 
+def load_classifier(checkpoint):
+    bundle = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    if bundle["backbone_weights"] != WEIGHTS.name or bundle["preprocess"] != PREPROCESS:
+        raise ValueError("The checkpoint uses an unsupported backbone or image recipe")
+    classes = bundle["classes"]
+    backbone = load_backbone("cpu")
+    head = nn.Linear(bundle["feature_size"], len(classes))
+    head.load_state_dict(bundle["head"])
+    return nn.Sequential(backbone, head).eval(), classes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("image", type=Path)
     args = parser.parse_args()
-    bundle = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-    if bundle["backbone_weights"] != WEIGHTS.name or bundle["preprocess"] != PREPROCESS:
-        parser.error("The checkpoint uses an unsupported backbone or image recipe")
-    classes = bundle["classes"]
-    backbone = load_backbone("cpu")
-    head = nn.Linear(bundle["feature_size"], len(classes))
-    head.load_state_dict(bundle["head"])
-    head.eval()
+    model, classes = load_classifier(args.checkpoint)
     with torch.inference_mode():
-        features = backbone(read_image(args.image).unsqueeze(0))
-        scores, indices = head(features)[0].softmax(0).topk(min(3, len(classes)))
+        scores, indices = model(read_image(args.image).unsqueeze(0))[0].softmax(0).topk(min(3, len(classes)))
     print(json.dumps({
         "scope": "Six training classes. Scores are uncalibrated and unsupported inputs are not rejected.",
         "predictions": [

@@ -34,10 +34,10 @@ MAX_PER_SPECIES_CONTRIBUTOR = 2
 IDENTITY_KEYS = ("photo_id", "observation_id", "observer_id", "author_key")
 
 
-def load_observations(taxon_id, before_id):
+def load_observations(taxon_id, before_id, place_id):
     filters = {
         "taxon_id": taxon_id,
-        "place_id": INDIA,
+        "place_id": place_id,
         "quality_grade": "research",
         "photo_license": "cc0,cc-by",
         "photos": "true",
@@ -123,7 +123,7 @@ def download(record, preview_cache):
     return data, dimensions, sha256(data).hexdigest(), fingerprint
 
 
-def collect(output, photos_per_species, preview_cache, taxa, previous):
+def collect(output, photos_per_species, preview_cache, taxa, previous, place_id):
     records = []
     rejected = Counter()
     excluded = {key: {row[key] for row in previous} for key in IDENTITY_KEYS}
@@ -138,7 +138,7 @@ def collect(output, photos_per_species, preview_cache, taxa, previous):
             before_id = None
             kept = 0
             for _ in range(MAX_PAGES):
-                observations = load_observations(taxon_id, before_id)
+                observations = load_observations(taxon_id, before_id, place_id)
                 if not observations:
                     break
                 before_id = observations[-1]["id"]
@@ -185,7 +185,7 @@ def collect(output, photos_per_species, preview_cache, taxa, previous):
     manifest = {
         "source": "iNaturalist",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
-        "place_id": INDIA,
+        "place_id": place_id,
         "purpose": "VIHANG transfer-learning photo intake",
         "excluded_prior_photos": len(previous),
         "rejected_downloaded_candidates": dict(rejected),
@@ -200,6 +200,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 81), metavar="1..80")
     parser.add_argument("--taxon-id", type=int, action="append", choices=TAXA, help="Collect only these taxa")
+    parser.add_argument("--place-id", type=int, default=INDIA, help="iNaturalist place ID")
     parser.add_argument("--exclude-manifest", type=Path, action="append", default=[],
                         help="Exclude photo IDs, observation IDs, contributors and hashes from this earlier intake")
     parser.add_argument("--preview-cache", type=Path, help="Local directory for reusable small previews")
@@ -214,7 +215,7 @@ def main():
     with TemporaryDirectory(dir=args.output.parent) as temporary:
         collection = Path(temporary) / "photos"
         collection.mkdir()
-        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous)
+        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous, args.place_id)
         collection.rename(args.output)
 
 
