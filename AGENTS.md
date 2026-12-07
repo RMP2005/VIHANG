@@ -26,6 +26,8 @@ Use documentary-style editorial typography, warm ivory, forest greens, charcoal 
 
 Prioritize the upload-to-reviewed-observation flow. Share preprocessing and class configuration between training and serving. Keep code readable and dependencies small. Run the relevant checks for each change and record actual outcomes. Verify grouping and class balance, invalid and oversized uploads, no detection, uncertain and unsupported species, multi-bird crops, persistence, idempotent saves, sample-data isolation, all five indices and sparse cases. Exercise the integrated app locally and inspect desktop/mobile screenshots and the WebGL fallback before visual sign-off.
 
+Review the open gaps in the progress tracker before starting a new phase. Resolve the gaps that affect the next deliverable and record what remains unverified. After a substantial, verified change, review the diff, create a focused Git commit and push it to the configured private GitHub upstream. Keep unrelated work, local samples and generated artifacts out of project commits.
+
 ## Current progress
 
 Phase A established the academic commitments, public dataset provenance, the initial local environment and the implementation plan. Existing academic material documents the design and evaluation plan. The workspace had no project code, training runs, datasets, weights, field data or assets before this audit. Current checks and pending work live in [progress](docs/progress.md). Follow the [roadmap](docs/roadmap.md) and update the [decision log](docs/decisions.md) when changing scope, methodology or technology.

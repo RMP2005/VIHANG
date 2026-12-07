@@ -30,8 +30,8 @@ The Kaggle card labels the collection CC0 and credits Macaulay Library, where or
 | Python and SQLite | Default Python 3.14.3. Created an isolated native Python 3.12.14 `.venv` with uv 0.11.5. SQLite 3.53.4. |
 | PyTorch and MPS | Installed PyTorch 2.15.0 and torchvision 0.29.2. The restricted shell passed CPU tensor gradients, torchvision box NMS and the untrained ResNet-50 head check. With direct access to Metal, MPS passed tensor gradients and a synthetic 224 × 224 ResNet-50 forward/backward check of the classifier head. This measures runtime compatibility only. |
 | Node | System Node v26.7.0 (non-LTS), npm 11.19.0, pnpm 11.16.0. Bundled native Node v24.22.3 (LTS) is available and is the proposed frontend baseline. Frontend packages are pending. |
-| Blender | Blender 5.2.3 LTS. A temporary headless factory-scene GLB export succeeded with direct local access. The restricted launch failed. The live Blender MCP could not connect on localhost and reports an older add-on protocol. The CLI export path works. |
-| Version control | Initialized local Git `main`. Verified ignore rules for references, raw data, model weights, observation storage, environment files, and the Python environment. |
+| Blender | Blender 5.2.3 LTS. A temporary headless factory-scene GLB export succeeded with direct local access. The initial live add-on was outdated. The follow-up updated it to 2.2, verified protocol 18 on loopback, and read the open scene through MCP. |
+| Version control | Initialized Git and pushed the discovery baseline to private GitHub `main`. Verified ignore rules for references, raw data, model weights, observation storage, environment files and the Python environment. |
 
 Jupyter/ipykernel, FastAPI, Uvicorn, Ultralytics, Next.js and Three.js are deferred until their phases. The dataset archive, confirmed photo rights, external field set, model bundle, sourced species entries and web/Blender assets remain outstanding. The primary environment test used no pretrained weight or imagery. The [progress tracker](progress.md) records the remaining implementation and validation.
 
