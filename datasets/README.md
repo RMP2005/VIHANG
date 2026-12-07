@@ -44,6 +44,12 @@ Filtered iNaturalist is an original option. A public API metadata probe on 8 Dec
 
 These API totals count observations before media-license verification, QA and grouping. One matching observation can have several photos with different terms. At face value, 15% of 32 Common Kingfisher observations is approximately five for a test split, before checking photographer and session groups. Pilot acquisition can broaden training geography within India if classes stay sparse, while keeping independent Bengaluru field photos for external validation. Record each photo's actual license and retain attribution. Photograph counts, independent group counts and post-QA coverage of all 25 classes are pending. [iNaturalist API](https://www.inaturalist.org/api), [Open Data provenance](https://github.com/inaturalist/inaturalist-open-data), [photo copyright guidance](https://help.inaturalist.org/en/support/solutions/articles/151000169918).
 
+### Visual QA sample
+
+On 8 Dec 2026, the intake script retrieved four Karnataka photos per hero taxon. The 12 photos come from 12 distinct observations and observer accounts. The manifest records 11 CC BY photos and one CC0 photo, with per-photo attribution, source URLs and hashes. All images decoded and their SHA-256 hashes were unique within this sample. A visual spot check found distant, dark and motion-blurred birds. Route those photos for crop or exclusion review before assigning training labels. Record them separately if retained for failure-case analysis.
+
+The sample and manifest are stored locally in `datasets/raw/inat-karnataka-qa/`, outside Git. To repeat the probe, run `.venv/bin/python ml/inspect_pilot.py datasets/raw/inat-qa-new` from the workspace root with Python 3.12 and Pillow installed. The query uses live results, so a new run can select different observations. The sample establishes intake feasibility for three taxa. All-class coverage, image-level confirmation, near-duplicate checks and an independent test split are still pending. [Intake script](../ml/inspect_pilot.py)
+
 CUB-200-2011 and NABirds are comparison or separately documented candidates. Check coverage and terms before any reuse. Do not blend same-species images into the baseline or the external test set without an explicit provenance and leakage audit. [Caltech CUB](https://www.vision.caltech.edu/datasets/cub_200_2011/), [Cornell NABirds terms](https://dl.allaboutbirds.org/merlin-computer-vision-terms-of-use).
 
 ## Data acceptance before full training
