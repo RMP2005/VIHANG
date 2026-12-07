@@ -1,0 +1,208 @@
+"""Collect a small, licensed India photo pilot with capped photographer contributions."""
+
+import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from functools import partial
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import sleep
+from urllib.error import URLError
+from urllib.parse import urlencode, urlsplit
+
+from PIL import Image, ImageOps
+
+from inspect_pilot import MAX_PHOTO_BYTES, PHOTO_LICENSES, photo_preview, read_public_url
+
+INDIA = 6681
+TAXA = {
+    1204: ("Indian Peafowl", "Pavo cristatus"),
+    2599: ("Common Kingfisher", "Alcedo atthis"),
+    2229: ("Asian Green Bee-eater", "Merops orientalis"),
+    204519: ("White-throated Kingfisher", "Halcyon smyrnensis"),
+    979665: ("Indian Roller", "Coracias benghalensis"),
+    204454: ("Common Myna", "Acridotheres tristis"),
+}
+MAX_PAGES = 6
+MAX_METADATA_BYTES = 2 * 1024 * 1024
+HASH_DISTANCE = 3
+MAX_PER_SPECIES_CONTRIBUTOR = 2
+
+
+def load_observations(taxon_id, before_id):
+    filters = {
+        "taxon_id": taxon_id,
+        "place_id": INDIA,
+        "quality_grade": "research",
+        "photo_license": "cc0,cc-by",
+        "photos": "true",
+        "captive": "false",
+        "per_page": 120,
+        "order_by": "id",
+        "order": "desc",
+        "fields": "id,uri,observed_on,user.id,taxon.id,photos.id,photos.url,photos.license_code,photos.attribution",
+    }
+    if before_id is not None:
+        filters["id_below"] = before_id
+    url = f"https://api.inaturalist.org/v2/observations?{urlencode(filters)}"
+    try:
+        response = read_public_url(url, MAX_METADATA_BYTES)
+    except (URLError, TimeoutError):
+        sleep(3)
+        response = read_public_url(url, MAX_METADATA_BYTES)
+    sleep(1)
+    return json.loads(response)["results"]
+
+
+def candidate_photos(observations, taxon_id, observers, authors):
+    common_name, scientific_name = TAXA[taxon_id]
+    pending_observers, pending_authors = observers.copy(), authors.copy()
+    for observation in observations:
+        observer_id = observation["user"]["id"]
+        if observation["taxon"]["id"] != taxon_id or pending_observers[observer_id] >= MAX_PER_SPECIES_CONTRIBUTOR:
+            continue
+        for photo in observation["photos"]:
+            license_code = photo.get("license_code")
+            credit = photo.get("attribution")
+            if license_code not in PHOTO_LICENSES or not credit:
+                continue
+            author_key = credit.split(", ", 1)[0].removeprefix("(c) ").removeprefix("© ").casefold().strip()
+            url = photo_preview(photo, size="small")
+            if not url or not author_key or pending_authors[author_key] >= MAX_PER_SPECIES_CONTRIBUTOR:
+                continue
+            pending_observers[observer_id] += 1
+            pending_authors[author_key] += 1
+            yield {
+                "taxon_id": taxon_id,
+                "common_name": common_name,
+                "scientific_name": scientific_name,
+                "observation_id": observation["id"],
+                "observation_url": observation["uri"],
+                "observed_on": observation["observed_on"],
+                "observer_id": observer_id,
+                "author_key": author_key,
+                "photo_id": photo["id"],
+                "photo_url": f"https://www.inaturalist.org/photos/{photo['id']}",
+                "license_code": license_code,
+                "attribution": credit,
+                "download_url": url,
+                "file": f"{photo['id']}{Path(urlsplit(url).path).suffix.lower()}",
+            }
+            break
+
+
+def download(record, preview_cache):
+    try:
+        cached = preview_cache / record["file"] if preview_cache is not None else None
+        if cached is not None and cached.is_file() and cached.stat().st_size <= MAX_PHOTO_BYTES:
+            data = cached.read_bytes()
+        else:
+            data = read_public_url(record["download_url"], MAX_PHOTO_BYTES)
+        with Image.open(BytesIO(data)) as source:
+            if max(source.size) > 256 or min(source.size) < 96:
+                return None
+            image = ImageOps.exif_transpose(source)
+            pixels = image.convert("L").resize((9, 8), Image.Resampling.LANCZOS).tobytes()
+            dimensions = list(image.size)
+    except (OSError, ValueError):
+        return None
+    fingerprint = 0
+    for row in range(8):
+        for column in range(8):
+            index = 9 * row + column
+            fingerprint = (fingerprint << 1) | int(pixels[index] > pixels[index + 1])
+    return data, dimensions, sha256(data).hexdigest(), fingerprint
+
+
+def collect(output, photos_per_species, preview_cache):
+    records = []
+    rejected = Counter()
+    digests, fingerprints = set(), set()
+
+    get_photo = partial(download, preview_cache=preview_cache)
+    with ThreadPoolExecutor(max_workers=10) as workers:
+        for taxon_id, (common_name, _) in TAXA.items():
+            observers, authors = Counter(), Counter()
+            before_id = None
+            kept = 0
+            for _ in range(MAX_PAGES):
+                observations = load_observations(taxon_id, before_id)
+                if not observations:
+                    break
+                before_id = observations[-1]["id"]
+                candidates = list(candidate_photos(observations, taxon_id, observers, authors))
+                batch = candidates[:photos_per_species - kept + 16]
+                for record, result in zip(batch, workers.map(get_photo, batch)):
+                    if result is None:
+                        rejected["unavailable_or_invalid_preview"] += 1
+                        continue
+                    data, dimensions, digest, fingerprint = result
+                    if digest in digests or any(
+                        (fingerprint ^ other).bit_count() <= HASH_DISTANCE for other in fingerprints
+                    ):
+                        rejected["duplicate_candidate"] += 1
+                        continue
+                    saved = output / record["file"]
+                    saved.write_bytes(data)
+                    if preview_cache is not None:
+                        cached = preview_cache / record["file"]
+                        if not cached.exists():
+                            cached.write_bytes(data)
+                    records.append({
+                        **record,
+                        "sha256": digest,
+                        "dhash": f"{fingerprint:016x}",
+                        "dimensions": dimensions,
+                    })
+                    observers[record["observer_id"]] += 1
+                    authors[record["author_key"]] += 1
+                    digests.add(digest)
+                    fingerprints.add(fingerprint)
+                    kept += 1
+                    if kept == photos_per_species:
+                        break
+                if kept == photos_per_species:
+                    break
+            if kept != photos_per_species:
+                raise RuntimeError(
+                    f"{common_name}: found {kept} of {photos_per_species} eligible photos; "
+                    f"downloaded candidates rejected so far: {dict(rejected)}"
+                )
+            print(f"{common_name}: {kept} accepted", flush=True)
+
+    manifest = {
+        "source": "iNaturalist",
+        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "place_id": INDIA,
+        "purpose": "VIHANG six-species transfer-learning pilot",
+        "rejected_downloaded_candidates": dict(rejected),
+        "photos": records,
+    }
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"{len(records)} photos. Rejected downloaded candidates: {dict(rejected)}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--photos-per-species", type=int, default=56, choices=range(40, 81), metavar="40..80")
+    parser.add_argument("--preview-cache", type=Path, help="Local directory for reusable small previews")
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("Choose a new output directory")
+    if args.preview_cache is not None:
+        args.preview_cache.mkdir(parents=True, exist_ok=True)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=args.output.parent) as temporary:
+        collection = Path(temporary) / "photos"
+        collection.mkdir()
+        collect(collection, args.photos_per_species, args.preview_cache)
+        collection.rename(args.output)
+
+
+if __name__ == "__main__":
+    main()

@@ -33,7 +33,7 @@ def read_public_url(url, max_bytes):
     return data
 
 
-def photo_preview(photo):
+def photo_preview(photo, size="medium"):
     url = urlsplit(photo["url"] or "")
     if url.scheme != "https" or url.hostname != "inaturalist-open-data.s3.amazonaws.com":
         return None
@@ -42,7 +42,7 @@ def photo_preview(photo):
         return None
     if path.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
         return None
-    return urlunsplit(url._replace(path=str(path.with_stem("medium")), query="", fragment=""))
+    return urlunsplit(url._replace(path=str(path.with_stem(size)), query="", fragment=""))
 
 
 def collect_sample(directory, place_id, samples_per_taxon):

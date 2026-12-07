@@ -2,12 +2,13 @@
 
 Intelligence for the wild.
 
-VIHANG is the local bird identification and biodiversity monitoring application planned for the BMSIT&M BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The workspace currently contains Phase A discovery and setup.
+VIHANG is the local bird identification and biodiversity monitoring application planned for the BMSIT&M BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The workspace contains the discovery evidence, a 25-species source audit and a small six-species classifier.
 
 ## Project files
 
 - [Discovery report](docs/discovery.md) records the original commitments, their evidence and hardware checks.
 - [Dataset verification](datasets/README.md) identifies the original publisher, class coverage, count discrepancy and acquisition criteria.
+- [Six-species pilot report](docs/phase-b-pilot.md) records the India and Karnataka photo coverage and the first training experiment.
 - [Architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [progress tracker](docs/progress.md) and [decision log](docs/decisions.md) describe implementation and remaining work.
 - [Literature matrix](research/literature.md) connects the papers to choices and evaluation.
 - [AGENTS.md](AGENTS.md) contains standing engineering and academic requirements.
@@ -23,3 +24,16 @@ uv --no-cache pip install --python .venv/bin/python torch==2.15.0 torchvision==0
 ```
 
 Raw datasets go in `datasets/raw/`, generated manifests in `datasets/manifests/` and weights in `models/`. The three source files are under the supplied spelling `refrences/`. Check [dataset verification](datasets/README.md) before acquiring the full archive. Academic references, raw media, local state, dependencies and weights are ignored by Git.
+
+## Run the six-species pilot
+
+The reviewed local dataset used for this report is in `datasets/raw/inat-india-pilot-v3/`. To repeat the training with that snapshot, use a new output directory.
+
+```sh
+.venv/bin/python ml/train_pilot.py datasets/raw/inat-india-pilot-v3/manifest.json runs/six-species-recheck --exclude datasets/manifests/six-species-v1-review.json
+.venv/bin/python ml/predict_pilot.py runs/six-species-recheck/head.pt path/to/bird-photo.jpg
+```
+
+The first run uses Torchvision's ImageNet V2 ResNet-50 weights, cached under `models/torch-hub/`. For a fresh intake, run `.venv/bin/python ml/collect_pilot.py datasets/raw/inat-new-pilot --photos-per-species 54 --preview-cache datasets/raw/.inat-small-preview-cache`, review the downloaded previews and create an exclusion JSON with an `exclude_photo_ids` array for that collection. Live source results can change.
+
+Open the [pilot notebook](notebooks/six_species_pilot.ipynb) with the project's Python kernel to walk through the recorded experiment in `runs/six-species-v1/`. Its kernel dependency is `ipykernel`. The notebook checks that real metrics exist before displaying any result.

@@ -1,6 +1,6 @@
 # VIHANG
 
-VIHANG (विहंग), “Intelligence for the wild,” is the product for BMSIT&M's BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The academic demonstration is the first delivery priority. Use professional English in the repository, application and academic outputs. Use conversational Hinglish for mentorship. Give candid feedback, lead with the largest risk, quote weak claims and ground criticism in evidence.
+VIHANG (विहंग), “Intelligence for the wild,” is the product for BMSIT&M's BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The academic demonstration is the first delivery priority. Use professional English in the repository, application and academic outputs. Explain new technical concepts in plain Hinglish using a specific example before introducing the technical term. Give candid feedback, lead with the largest risk, quote weak claims and ground criticism in evidence.
 
 ## Verified academic commitments
 
@@ -13,6 +13,8 @@ VIHANG (विहंग), “Intelligence for the wild,” is the product for BM
 ## Architecture and evidence
 
 Use a local Python 3.12 environment. Train and evaluate through reusable PyTorch/torchvision scripts and a thin Jupyter notebook. Prefer MPS once the required operations pass a small run, with CPU and documented Colab/CUDA options. Serve predictions, species references, reviewed sightings and surveys through FastAPI and SQLite. The proposed Next.js/TypeScript dashboard and independently loaded Three.js/R3F landing page are documented in [architecture](docs/architecture.md). Streamlit and Colab were named in the academic proposal. The web-stack deviation and training environment choice are recorded in [decisions](docs/decisions.md).
+
+Plan for 2,500–5,000 usable photos for the 25-class baseline. Track class coverage, confirmed photo licenses and independent groups rather than filling the target with repeated photos. Keep the six-class pilot and its metrics clearly labeled as a smaller experiment. [Coverage audit](docs/phase-b-pilot.md)
 
 Save run commands, seeds, dataset and split checksums, label mapping, transforms, model version and raw evaluation results. Never fabricate predictions, progress or metrics. Separate observed records, demo records and external range or conservation references. Count only reviewed data in biodiversity summaries. Store model weights, raw data, uploads and private locations locally outside Git. Attribute data, species facts and assets. Treat publisher labels and photo-level reuse rights as separate evidence.
 
@@ -30,4 +32,4 @@ Review the open gaps in the progress tracker before starting a new phase. Resolv
 
 ## Current progress
 
-Phase A established the academic commitments, public dataset provenance, the initial local environment and the implementation plan. Existing academic material documents the design and evaluation plan. The workspace had no project code, training runs, datasets, weights, field data or assets before this audit. Current checks and pending work live in [progress](docs/progress.md). Follow the [roadmap](docs/roadmap.md) and update the [decision log](docs/decisions.md) when changing scope, methodology or technology.
+Phase A established the academic commitments, public dataset provenance, the initial local environment and the implementation plan. Phase B now has a [six-species pilot](docs/phase-b-pilot.md) with a recorded split, evaluated model and executed notebook. The 25-species corpus and Bengaluru field evaluation are pending. Current checks and pending work live in [progress](docs/progress.md). Follow the [roadmap](docs/roadmap.md) and update the [decision log](docs/decisions.md) when changing scope, methodology or technology.

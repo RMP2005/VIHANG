@@ -34,6 +34,8 @@ For the landing composition, stage the peafowl near the woodland edge, the kingf
 
 ## Licensed candidate pilot
 
+The [25-class source audit and six-species experiment](../docs/phase-b-pilot.md) record current India-wide coverage, visual screening and the first model evaluation.
+
 Filtered iNaturalist is an original option. A public API metadata probe on 8 Dec 2026 used Karnataka (place ID `7043`), research-grade observations, with photos, and the `CC0,CC-BY` photo-license filter:
 
 | Species | iNaturalist taxon ID | Matching observations |
