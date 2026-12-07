@@ -77,3 +77,13 @@ Collect more independent photos of both kingfishers, especially side/front views
 - The local `runs/six-species-v1/` folder contains the split, classifier head, epoch-by-epoch losses, metrics, predictions and executed notebook.
 - [Notebook](../notebooks/six_species_pilot.ipynb) reads these run outputs.
 - [Intake](../ml/collect_pilot.py), [training](../ml/train_pilot.py) and [prediction](../ml/predict_pilot.py) are reusable entry points. The intake uses a live source and a fresh collection can yield a different manifest.
+
+## Targeted kingfisher expansion
+
+The first expansion collected 24 new photos of each kingfisher using the photo-level CC0/CC BY filter. Visual screening set aside 14, leaving 17 per species. The collector discarded an additional near-duplicate during intake. The expansion has no shared photo ID, observation ID, observer account, normalized photographer credit, content hash or preview difference hash within three bits of the original intake. The checks cover recorded identities and preview fingerprints. They can miss re-uploads with different credits and substantial edits.
+
+The local manifest is `datasets/raw/inat-kingfisher-expansion-v1/manifest.json` and the exclusions are in `datasets/manifests/kingfisher-expansion-v1-review.json`. This batch is for training. Keep the original run as historical evidence and gather the [independent Bengaluru field set](field-validation.md) before evaluating a new model.
+
+```sh
+.venv/bin/python ml/collect_pilot.py datasets/raw/inat-kingfisher-next --taxon-id 2599 --taxon-id 204519 --photos-per-species 24 --exclude-manifest datasets/raw/inat-india-pilot-v3/manifest.json --exclude-manifest datasets/raw/inat-kingfisher-expansion-v1/manifest.json
+```

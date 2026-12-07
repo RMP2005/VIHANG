@@ -31,6 +31,7 @@ MAX_PAGES = 6
 MAX_METADATA_BYTES = 2 * 1024 * 1024
 HASH_DISTANCE = 3
 MAX_PER_SPECIES_CONTRIBUTOR = 2
+IDENTITY_KEYS = ("photo_id", "observation_id", "observer_id", "author_key")
 
 
 def load_observations(taxon_id, before_id):
@@ -58,11 +59,13 @@ def load_observations(taxon_id, before_id):
     return json.loads(response)["results"]
 
 
-def candidate_photos(observations, taxon_id, observers, authors):
+def candidate_photos(observations, taxon_id, observers, authors, excluded):
     common_name, scientific_name = TAXA[taxon_id]
     pending_observers, pending_authors = observers.copy(), authors.copy()
     for observation in observations:
         observer_id = observation["user"]["id"]
+        if observer_id in excluded["observer_id"] or observation["id"] in excluded["observation_id"]:
+            continue
         if observation["taxon"]["id"] != taxon_id or pending_observers[observer_id] >= MAX_PER_SPECIES_CONTRIBUTOR:
             continue
         for photo in observation["photos"]:
@@ -71,6 +74,8 @@ def candidate_photos(observations, taxon_id, observers, authors):
             if license_code not in PHOTO_LICENSES or not credit:
                 continue
             author_key = credit.split(", ", 1)[0].removeprefix("(c) ").removeprefix("© ").casefold().strip()
+            if author_key in excluded["author_key"] or photo["id"] in excluded["photo_id"]:
+                continue
             url = photo_preview(photo, size="small")
             if not url or not author_key or pending_authors[author_key] >= MAX_PER_SPECIES_CONTRIBUTOR:
                 continue
@@ -118,14 +123,17 @@ def download(record, preview_cache):
     return data, dimensions, sha256(data).hexdigest(), fingerprint
 
 
-def collect(output, photos_per_species, preview_cache):
+def collect(output, photos_per_species, preview_cache, taxa, previous):
     records = []
     rejected = Counter()
-    digests, fingerprints = set(), set()
+    excluded = {key: {row[key] for row in previous} for key in IDENTITY_KEYS}
+    digests = {row["sha256"] for row in previous}
+    fingerprints = {int(row["dhash"], 16) for row in previous if "dhash" in row}
 
     get_photo = partial(download, preview_cache=preview_cache)
     with ThreadPoolExecutor(max_workers=10) as workers:
-        for taxon_id, (common_name, _) in TAXA.items():
+        for taxon_id in taxa:
+            common_name, _ = TAXA[taxon_id]
             observers, authors = Counter(), Counter()
             before_id = None
             kept = 0
@@ -134,7 +142,7 @@ def collect(output, photos_per_species, preview_cache):
                 if not observations:
                     break
                 before_id = observations[-1]["id"]
-                candidates = list(candidate_photos(observations, taxon_id, observers, authors))
+                candidates = list(candidate_photos(observations, taxon_id, observers, authors, excluded))
                 batch = candidates[:photos_per_species - kept + 16]
                 for record, result in zip(batch, workers.map(get_photo, batch)):
                     if result is None:
@@ -178,7 +186,8 @@ def collect(output, photos_per_species, preview_cache):
         "source": "iNaturalist",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "place_id": INDIA,
-        "purpose": "VIHANG six-species transfer-learning pilot",
+        "purpose": "VIHANG transfer-learning photo intake",
+        "excluded_prior_photos": len(previous),
         "rejected_downloaded_candidates": dict(rejected),
         "photos": records,
     }
@@ -189,18 +198,23 @@ def collect(output, photos_per_species, preview_cache):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--photos-per-species", type=int, default=56, choices=range(40, 81), metavar="40..80")
+    parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 81), metavar="1..80")
+    parser.add_argument("--taxon-id", type=int, action="append", choices=TAXA, help="Collect only these taxa")
+    parser.add_argument("--exclude-manifest", type=Path, action="append", default=[],
+                        help="Exclude photo IDs, observation IDs, contributors and hashes from this earlier intake")
     parser.add_argument("--preview-cache", type=Path, help="Local directory for reusable small previews")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output directory")
+    taxa = list(dict.fromkeys(args.taxon_id)) if args.taxon_id else TAXA
+    previous = [row for path in args.exclude_manifest for row in json.loads(path.read_text())["photos"]]
     if args.preview_cache is not None:
         args.preview_cache.mkdir(parents=True, exist_ok=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.output.parent) as temporary:
         collection = Path(temporary) / "photos"
         collection.mkdir()
-        collect(collection, args.photos_per_species, args.preview_cache)
+        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous)
         collection.rename(args.output)
 
 
