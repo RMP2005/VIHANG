@@ -1,0 +1,39 @@
+# Local source material and data
+/refrences/
+/references/
+/datasets/*
+!/datasets/README.md
+/models/
+/runs/
+/backend/data/
+/assets/source/
+/blender/renders/
+*.sqlite*
+*.db
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.npz
+*.blend[0-9]*
+*.zip
+
+# Local runtimes and build output
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+node_modules/
+.next/
+coverage/
+.DS_Store
+
+# Local configuration
+.env
+.env.*
+!.env.example
+/kaggle.json
