@@ -11,7 +11,7 @@ import torch
 
 from collect_pilot import PHOTO_LICENSES
 from evaluate_local import verify_holdout
-from pilot_model import PREPROCESS, WEIGHTS, load_backbone
+from pilot_model import BACKBONE_WEIGHTS, PREPROCESS, load_backbone
 from train_pilot import extract, fit, write_json
 
 
@@ -52,16 +52,18 @@ def train(args, output):
                 or Path(name).name != name or fingerprint(directory / name) != row["sha256"]):
                 raise ValueError(f"Unverified file or license for photo {row['photo_id']}")
 
-    backbone = load_backbone(args.device)
+    backbone = load_backbone(args.device, args.backbone)
     original = extract(backbone, args.original_manifest.parent, partitions["train"], args.device, mirror=True)
     additions = extract(backbone, args.additions.parent, extra, args.device, mirror=True)
     validation = extract(backbone, args.original_manifest.parent, partitions["validation"], args.device)
     training = tuple(torch.cat((left, right)) for left, right in zip(original, additions))
     head, epoch, history = fit(training, validation, classes, args.epochs, baseline["seed"])
 
-    torch.save({"backbone_weights": WEIGHTS.name, "preprocess": PREPROCESS, "classes": classes,
+    torch.save({"backbone": args.backbone, "backbone_weights": BACKBONE_WEIGHTS[args.backbone].name,
+                "preprocess": PREPROCESS, "classes": classes,
                 "head": head.state_dict(), "feature_size": head.in_features}, output / "head.pt")
     write_json(output / "training.json", {
+        "backbone": args.backbone,
         "baseline_split_sha256": fingerprint(args.baseline_split),
         "original_manifest_sha256": fingerprint(args.original_manifest),
         "addition_manifest_sha256": fingerprint(args.additions),
@@ -84,6 +86,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--protect", type=Path, action="append", required=True)
     parser.add_argument("--device", choices=("cpu", "mps"), default="cpu")
+    parser.add_argument("--backbone", choices=BACKBONE_WEIGHTS, default="resnet50")
     parser.add_argument("--epochs", type=int, choices=range(1, 41), default=20, metavar="1..40")
     args = parser.parse_args()
     if args.output.exists():

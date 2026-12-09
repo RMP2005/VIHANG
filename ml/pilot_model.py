@@ -5,10 +5,14 @@ from pathlib import Path
 from PIL import Image, ImageOps
 import torch
 from torch import nn
-from torchvision.models import ResNet50_Weights, resnet50
+from torchvision.models import EfficientNet_B0_Weights, ResNet50_Weights, efficientnet_b0, resnet50
 from torchvision.transforms import functional as transforms
 
 WEIGHTS = ResNet50_Weights.IMAGENET1K_V2
+BACKBONE_WEIGHTS = {
+    "resnet50": WEIGHTS,
+    "efficientnet_b0": EfficientNet_B0_Weights.IMAGENET1K_V1,
+}
 PREPROCESS = {
     "size": 224,
     "padding_rgb": [124, 116, 104],
@@ -37,8 +41,13 @@ def read_image(path):
     return image_tensor(prepare_image(path))
 
 
-def load_backbone(device):
+def load_backbone(device, architecture="resnet50"):
     torch.hub.set_dir(str(CACHE))
-    backbone = resnet50(weights=WEIGHTS)
-    backbone.fc = nn.Identity()
+    weights = BACKBONE_WEIGHTS[architecture]
+    if architecture == "resnet50":
+        backbone = resnet50(weights=weights)
+        backbone.fc = nn.Identity()
+    else:
+        backbone = efficientnet_b0(weights=weights)
+        backbone.classifier = nn.Identity()
     return backbone.eval().requires_grad_(False).to(device)

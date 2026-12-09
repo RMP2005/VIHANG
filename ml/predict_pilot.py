@@ -7,15 +7,17 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from pilot_model import PREPROCESS, WEIGHTS, load_backbone, read_image
+from pilot_model import BACKBONE_WEIGHTS, PREPROCESS, load_backbone, read_image
 
 
 def load_classifier(checkpoint):
     bundle = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    if bundle["backbone_weights"] != WEIGHTS.name or bundle["preprocess"] != PREPROCESS:
+    architecture = bundle.get("backbone", "resnet50")
+    weights = BACKBONE_WEIGHTS.get(architecture)
+    if weights is None or bundle["backbone_weights"] != weights.name or bundle["preprocess"] != PREPROCESS:
         raise ValueError("The checkpoint uses an unsupported backbone or image recipe")
     classes = bundle["classes"]
-    backbone = load_backbone("cpu")
+    backbone = load_backbone("cpu", architecture)
     head = nn.Linear(bundle["feature_size"], len(classes))
     head.load_state_dict(bundle["head"])
     return nn.Sequential(backbone, head).eval(), classes

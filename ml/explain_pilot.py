@@ -19,7 +19,9 @@ def explain(model, image, temperature):
     def capture(module, inputs, output):
         activation.append(output)
 
-    hook = model[0].layer4.register_forward_hook(capture)
+    backbone = model[0]
+    layer = backbone.layer4 if hasattr(backbone, "layer4") else backbone.features
+    hook = layer.register_forward_hook(capture)
     try:
         logits = model(image_tensor(image).unsqueeze(0).requires_grad_(True))
     finally:
