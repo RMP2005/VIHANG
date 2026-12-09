@@ -231,3 +231,14 @@ def get_survey(request_id: UUID):
         raise HTTPException(404, "Survey not found.")
     survey = json.loads(row["payload"])
     return {"survey": survey, "summary": biodiversity_summary(survey["source"], survey["counts"], standardized=True)}
+
+
+@app.get("/api/surveys")
+def survey_history(source: Literal["field", "demo"] = "field"):
+    with closing(database()) as connection:
+        rows = connection.execute("""
+            SELECT payload FROM surveys WHERE json_extract(payload, '$.source') = ?
+            ORDER BY json_extract(payload, '$.observed_on') DESC,
+                     json_extract(payload, '$.start_time') DESC, rowid DESC LIMIT 100
+        """, (source,)).fetchall()
+    return [json.loads(row["payload"]) for row in rows]

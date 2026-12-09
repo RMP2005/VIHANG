@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { SurveyJournal } from "./survey-journal";
 
 type Species = { taxon_id: number; common_name: string; scientific_name: string };
 type Source = "demo" | "field";
@@ -108,7 +109,7 @@ export default function Observatory() {
 
   return (
     <>
-      <header><a href="/" className="mark">VIHANG <span lang="hi">विहंग</span></a><a href="#journal">Sighting journal</a></header>
+      <header><a href="/" className="mark">VIHANG <span lang="hi">विहंग</span></a><nav aria-label="Observatory"><a href="#journal">Sightings</a><a href="#surveys">Surveys</a></nav></header>
       <main>
         <section className="intro">
           <h1>Bird observatory</h1>
@@ -167,7 +168,7 @@ export default function Observatory() {
                 </div>
                 <label className="check"><input type="checkbox" checked={confirmed} disabled={!selected || !requestId || !!busy}
                   onChange={event => setConfirmed(event.target.checked)} /> I confirmed this species in the photo.</label>
-                <button disabled={!selected || !confirmed || !requestId || !!busy}>{busy === "save" ? "Saving…" : "Save sighting"}</button>
+                <button disabled={!selected || !confirmed || !requestId || !!busy}>{busy === "save" ? "Saving…" : `Save ${source} sighting`}</button>
                 <p role="status">{message}</p>
               </form>
             </>}
@@ -195,6 +196,7 @@ export default function Observatory() {
               <span>{[item.observed_on, item.site].filter(Boolean).join(" · ")}</span>
             </li>)}</ul>)}
         </section>
+        <SurveyJournal key={source} source={source} />
       </main>
     </>
   );

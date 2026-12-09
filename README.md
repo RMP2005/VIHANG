@@ -56,4 +56,6 @@ npm run dev
 
 Open [the observatory](http://127.0.0.1:3000). Use one photo of a visible bird at a time. The dashboard returns three candidates and a Grad-CAM overlay when the model produces one. Save a sighting only after selecting and confirming the species. Demo and field records have separate views. SQLite stores the confirmed records under `backend/data/` by default. Uploads are processed in memory.
 
-Override local paths with `VIHANG_MODEL`, `VIHANG_GATE` or `VIHANG_DB`; use `VIHANG_API_ORIGIN` in the frontend to change the loopback API origin. [Interactive API documentation](http://127.0.0.1:8765/docs) includes the standardized survey endpoint, which takes reviewed counts of individual birds along with the site, date, start time and duration. Its summary reports Chao1 for nonempty standardized counts. The photo journal summarizes records using richness, Shannon, Simpson (1 − D) and Pielou evenness where defined.
+The photo journal summarizes records using richness, Shannon, Simpson (1 − D) and Pielou evenness where defined. For a timed survey, enter reviewed counts of individual birds, a site, date, local start time and duration. Open the saved survey to download its report. The survey adds Chao1 for nonempty standardized counts and stays in the selected demo or field record type.
+
+Override local paths with `VIHANG_MODEL`, `VIHANG_GATE` or `VIHANG_DB`. Use `VIHANG_API_ORIGIN` in the frontend to change the loopback API origin. The local service also provides [interactive API documentation](http://127.0.0.1:8765/docs).
