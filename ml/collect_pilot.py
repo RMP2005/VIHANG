@@ -27,6 +27,12 @@ TAXA = {
     979665: ("Indian Roller", "Coracias benghalensis"),
     204454: ("Common Myna", "Acridotheres tristis"),
 }
+EXTRA_TAXA = {
+    8031: ("House Crow", "Corvus splendens"),
+    15347: ("Common Tailorbird", "Orthotomus sutorius"),
+    4871: ("Red-wattled Lapwing", "Vanellus indicus"),
+    8305: ("Rufous Treepie", "Dendrocitta vagabunda"),
+}
 MAX_PAGES = 6
 MAX_METADATA_BYTES = 2 * 1024 * 1024
 HASH_DISTANCE = 3
@@ -60,7 +66,7 @@ def load_observations(taxon_id, before_id, place_id):
 
 
 def candidate_photos(observations, taxon_id, observers, authors, excluded):
-    common_name, scientific_name = TAXA[taxon_id]
+    common_name, scientific_name = (TAXA | EXTRA_TAXA)[taxon_id]
     pending_observers, pending_authors = observers.copy(), authors.copy()
     for observation in observations:
         observer_id = observation["user"]["id"]
@@ -133,7 +139,7 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id,
     get_photo = partial(download, preview_cache=preview_cache)
     with ThreadPoolExecutor(max_workers=10) as workers:
         for taxon_id in taxa:
-            common_name, _ = TAXA[taxon_id]
+            common_name, _ = (TAXA | EXTRA_TAXA)[taxon_id]
             observers, authors = Counter(), Counter()
             before_id = None
             kept = 0
@@ -205,7 +211,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 81), metavar="1..80")
-    parser.add_argument("--taxon-id", type=int, action="append", choices=TAXA, help="Collect only these taxa")
+    parser.add_argument("--taxon-id", type=int, action="append", choices=TAXA | EXTRA_TAXA, help="Collect only these taxa")
     parser.add_argument("--place-id", type=int, default=INDIA, help="iNaturalist place ID")
     parser.add_argument("--max-pages", type=int, default=MAX_PAGES, choices=range(1, 21), metavar="1..20")
     parser.add_argument("--allow-shortfall", action="store_true", help="Keep eligible photos when some taxa miss the target")

@@ -19,14 +19,22 @@ PREPROCESS = {
 CACHE = Path(__file__).resolve().parents[1] / "models" / "torch-hub" / "hub"
 
 
-def read_image(path):
+def prepare_image(path):
     with Image.open(path) as image:
         oriented = ImageOps.exif_transpose(image).convert("RGB")
         side = PREPROCESS["size"]
         padded = ImageOps.pad(
             oriented, (side, side), Image.Resampling.BILINEAR, color=tuple(PREPROCESS["padding_rgb"])
         )
-    return transforms.normalize(transforms.to_tensor(padded), PREPROCESS["mean"], PREPROCESS["std"])
+    return padded
+
+
+def image_tensor(image):
+    return transforms.normalize(transforms.to_tensor(image), PREPROCESS["mean"], PREPROCESS["std"])
+
+
+def read_image(path):
+    return image_tensor(prepare_image(path))
 
 
 def load_backbone(device):
