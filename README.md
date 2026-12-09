@@ -9,6 +9,7 @@ VIHANG is the local bird identification and biodiversity monitoring application 
 - [Discovery report](docs/discovery.md) records the original commitments, their evidence and hardware checks.
 - [Dataset verification](datasets/README.md) identifies the original publisher, class coverage, count discrepancy and acquisition criteria.
 - [Six-species pilot report](docs/phase-b-pilot.md) records the India and Karnataka photo coverage and the first training experiment.
+- [Model comparison](docs/model-comparison.md) records the overlapping evaluation sets, mistakes and local latency.
 - [Architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [progress tracker](docs/progress.md) and [decision log](docs/decisions.md) describe implementation and remaining work.
 - [Literature matrix](research/literature.md) connects the papers to choices and evaluation.
 - [AGENTS.md](AGENTS.md) contains standing engineering and academic requirements.
@@ -37,3 +38,22 @@ The reviewed local dataset used for this report is in `datasets/raw/inat-india-p
 The first run uses Torchvision's ImageNet V2 ResNet-50 weights, cached under `models/torch-hub/`. For a fresh intake, run `.venv/bin/python ml/collect_pilot.py datasets/raw/inat-new-pilot --photos-per-species 54 --preview-cache datasets/raw/.inat-small-preview-cache`, review the downloaded previews and create an exclusion JSON with an `exclude_photo_ids` array for that collection. Live source results can change.
 
 Open the [pilot notebook](notebooks/six_species_pilot.ipynb) with the project's Python kernel to walk through the recorded experiment in `runs/six-species-v1/`. Its kernel dependency is `ipykernel`. The notebook checks that real metrics exist before displaying any result.
+
+## Run the local observatory
+
+The dashboard uses the six-species expanded ResNet checkpoint and its matching [experimental review rule](docs/confidence-gate.md). Provide both local artifacts or reproduce them using the linked run instructions. In two terminals, from the repository root, run:
+
+```sh
+uv pip install --python .venv/bin/python -r backend/requirements.txt
+PYTHONPATH=ml .venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765
+```
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [the observatory](http://127.0.0.1:3000). Use one photo of a visible bird at a time. The dashboard returns three candidates and a Grad-CAM overlay when the model produces one. Save a sighting only after selecting and confirming the species. Demo and field records have separate views. SQLite stores the confirmed records under `backend/data/` by default. Uploads are processed in memory.
+
+Override local paths with `VIHANG_MODEL`, `VIHANG_GATE` or `VIHANG_DB`; use `VIHANG_API_ORIGIN` in the frontend to change the loopback API origin. [Interactive API documentation](http://127.0.0.1:8765/docs) includes the standardized survey endpoint, which takes reviewed counts of individual birds along with the site, date, start time and duration. Its summary reports Chao1 for nonempty standardized counts. The photo journal summarizes records using richness, Shannon, Simpson (1 − D) and Pielou evenness where defined.

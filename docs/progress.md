@@ -1,6 +1,6 @@
 # Project progress
 
-Last updated 8 Dec 2026. Record completed items with a dated artifact or verification result.
+Last updated 10 Dec 2026. Record completed items with a dated artifact or verification result.
 
 | Item | State | Evidence or next step |
 | --- | --- | --- |
@@ -17,8 +17,8 @@ Last updated 8 Dec 2026. Record completed items with a dated artifact or verific
 | Kingfisher retraining | Compared | Added 34 screened photos to training and preserved the original validation set. On the same 136-photo comparison batch, the new checkpoint scored 119 correct versus 112 for the original. [Comparison](phase-b-pilot.md#kingfisher-retraining-comparison) |
 | Fresh six-species and unknown check | Verified for pilot | The expanded model scored 66/78 fresh known photos, the review rule accepted 38/78 known and 0/17 unknown, and both Grad-CAM paths ran. [Results and limitations](confidence-gate.md) |
 | Bengaluru field survey | Protocol drafted; local sanity check run | Screened two local iNaturalist photos against prior contributors and duplicates. The model identified the perched White-throated Kingfisher and missed the in-flight Common Kingfisher. Collect and annotate original independent sessions before treating the result as field validation. [Protocol and results](field-validation.md) |
-| Backend and frontend | Pending | No prediction service, database, or browser build yet. Begin once the first model bundle and survey data contract are defined. |
+| Backend and frontend | Six-species local flow verified | FastAPI and SQLite persist explicitly confirmed sightings. Chrome on desktop and a mobile viewport verified the real upload, top three, Grad-CAM, manual review, reload persistence and demo/field separation. Survey API checks covered all five indices, empty and sparse counts, persistence and validation. Detector and survey browser entry are pending. [Local start instructions](../README.md#run-the-local-observatory) |
 | Blender production | Pending | Verify asset reuse rights, model/rig three birds, build the setting, export clips and test in browser. |
-| Phase 2 evidence | Pilot recorded | The local first-run folder contains a trained head, loss history, confusion matrix, per-class results, saved predictions and an executed notebook. The 25-class run, model-family comparisons and external field results are pending. A six-species calibration and Grad-CAM experiment is recorded. |
+| Phase 2 evidence | Pilot recorded | The local first-run folder contains a trained head, loss history, confusion matrix, per-class results, saved predictions and an executed notebook. EfficientNet-B0 was compared against ResNet-50 on the same data. The 25-class run, ConvNeXt, ViT and external field results are pending. [Model comparison](model-comparison.md) |
 
 The next measurable deliverable is broader rights-checked coverage, especially the six classes below 100 candidates and the species the model confused. Collect an independent Bengaluru field set before retraining or choosing any confidence threshold.
