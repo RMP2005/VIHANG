@@ -33,6 +33,23 @@ EXTRA_TAXA = {
     4871: ("Red-wattled Lapwing", "Vanellus indicus"),
     8305: ("Rufous Treepie", "Dendrocitta vagabunda"),
 }
+ACADEMIC_TAXA = TAXA | EXTRA_TAXA | {
+    367535: ("Brown-headed Barbet", "Psilopogon zeylanicus"),
+    1585373: ("Eastern Cattle-Egret", "Ardea coromanda"),
+    9639: ("Common Rosefinch", "Carpodacus erythrinus"),
+    367521: ("Coppersmith Barbet", "Psilopogon haemacephalus"),
+    14146: ("Forest Wagtail", "Dendronanthus indicus"),
+    13688: ("Gray Wagtail", "Motacilla cinerea"),
+    20969: ("Hoopoe", "Upupa epops"),
+    5540: ("Indian Grey Hornbill", "Ocyceros birostris"),
+    14388: ("Indian Pitta", "Pitta brachyura"),
+    1289423: ("Jungle Babbler", "Argya striata"),
+    4857: ("Northern Lapwing", "Vanellus vanellus"),
+    7068: ("Ruddy Shelduck", "Tadorna ferruginea"),
+    508056: ("Sarus Crane", "Antigone antigone"),
+    199: ("White-breasted Waterhen", "Amaurornis phoenicurus"),
+    13695: ("White Wagtail", "Motacilla alba"),
+}
 MAX_PAGES = 6
 MAX_METADATA_BYTES = 2 * 1024 * 1024
 HASH_DISTANCE = 3
@@ -66,7 +83,7 @@ def load_observations(taxon_id, before_id, place_id):
 
 
 def candidate_photos(observations, taxon_id, observers, authors, excluded):
-    common_name, scientific_name = (TAXA | EXTRA_TAXA)[taxon_id]
+    common_name, scientific_name = ACADEMIC_TAXA[taxon_id]
     pending_observers, pending_authors = observers.copy(), authors.copy()
     for observation in observations:
         observer_id = observation["user"]["id"]
@@ -139,7 +156,7 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id,
     get_photo = partial(download, preview_cache=preview_cache)
     with ThreadPoolExecutor(max_workers=10) as workers:
         for taxon_id in taxa:
-            common_name, _ = (TAXA | EXTRA_TAXA)[taxon_id]
+            common_name, _ = ACADEMIC_TAXA[taxon_id]
             observers, authors = Counter(), Counter()
             before_id = None
             kept = 0
@@ -210,8 +227,10 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 81), metavar="1..80")
-    parser.add_argument("--taxon-id", type=int, action="append", choices=TAXA | EXTRA_TAXA, help="Collect only these taxa")
+    parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 201), metavar="1..200")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--taxon-id", type=int, action="append", choices=ACADEMIC_TAXA, help="Collect only these taxa")
+    selection.add_argument("--academic-scope", action="store_true", help="Collect all 25 proposed species")
     parser.add_argument("--place-id", type=int, default=INDIA, help="iNaturalist place ID")
     parser.add_argument("--max-pages", type=int, default=MAX_PAGES, choices=range(1, 21), metavar="1..20")
     parser.add_argument("--allow-shortfall", action="store_true", help="Keep eligible photos when some taxa miss the target")
@@ -221,7 +240,7 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output directory")
-    taxa = list(dict.fromkeys(args.taxon_id)) if args.taxon_id else TAXA
+    taxa = ACADEMIC_TAXA if args.academic_scope else dict.fromkeys(args.taxon_id or TAXA)
     previous = [row for path in args.exclude_manifest for row in json.loads(path.read_text())["photos"]]
     if args.preview_cache is not None:
         args.preview_cache.mkdir(parents=True, exist_ok=True)
