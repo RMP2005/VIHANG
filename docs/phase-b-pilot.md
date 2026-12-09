@@ -110,3 +110,21 @@ The collector acquired 180 candidates. Screening excluded 44 previews, including
 | White-throated Kingfisher | 16 / 24 |
 
 White-throated Kingfisher again had the most misses. Three were labeled Common Kingfisher and three Indian Roller. Preserve this batch as evaluation evidence. The local report is `runs/six-species-holdout-v2/predictions.json`.
+
+## Kingfisher retraining comparison
+
+Train a second classifier head with the same frozen backbone, seed, input transform, augmentation and epoch limit. Add the 34 reviewed photos only to training and use the original validation set to select the checkpoint. Protect the original test photos, the Bengaluru check and the larger 136-photo batch from training. Because the larger batch has already been examined, use it for a paired regression comparison and reserve a fresh set for a new field-performance claim.
+
+```sh
+.venv/bin/python ml/train_expansion.py runs/six-species-v1/split.json datasets/raw/inat-india-pilot-v3/manifest.json datasets/raw/inat-kingfisher-expansion-v1/manifest.json datasets/manifests/kingfisher-expansion-v1-review.json runs/six-species-expansion-v1 --protect datasets/raw/inat-six-species-holdout-v2/manifest.json --protect datasets/raw/inat-bengaluru-smoke-v1/manifest.json --device mps
+```
+
+| Measure on the same 136 photos | Original | Expanded |
+| --- | ---: | ---: |
+| Total correct | 112 | 119 |
+| Top-1 accuracy | 82.4% | 87.5% |
+| Macro-F1 | 0.831 | 0.881 |
+| White-throated Kingfisher correct | 16 / 24 | 21 / 24 |
+| Common Kingfisher correct | 20 / 25 | 21 / 25 |
+
+The expanded head corrected eight earlier errors and introduced one new error. The evaluator verified that both runs used exactly the same photo IDs and reference labels. The expanded model is the better candidate on this comparison batch. Fresh Bengaluru sessions are still needed to assess field generalization. The local outputs are `runs/six-species-expansion-v1/training.json`, `head.pt` and `regression.json`.
