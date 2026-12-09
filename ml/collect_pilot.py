@@ -123,7 +123,7 @@ def download(record, preview_cache):
     return data, dimensions, sha256(data).hexdigest(), fingerprint
 
 
-def collect(output, photos_per_species, preview_cache, taxa, previous, place_id):
+def collect(output, photos_per_species, preview_cache, taxa, previous, place_id, max_pages, allow_shortfall):
     records = []
     rejected = Counter()
     excluded = {key: {row[key] for row in previous} for key in IDENTITY_KEYS}
@@ -137,7 +137,7 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id)
             observers, authors = Counter(), Counter()
             before_id = None
             kept = 0
-            for _ in range(MAX_PAGES):
+            for _ in range(max_pages):
                 observations = load_observations(taxon_id, before_id, place_id)
                 if not observations:
                     break
@@ -176,18 +176,24 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id)
                 if kept == photos_per_species:
                     break
             if kept != photos_per_species:
-                raise RuntimeError(
+                shortfall = (
                     f"{common_name}: found {kept} of {photos_per_species} eligible photos; "
                     f"downloaded candidates rejected so far: {dict(rejected)}"
                 )
+                if not allow_shortfall:
+                    raise RuntimeError(shortfall)
+                print(shortfall, flush=True)
             print(f"{common_name}: {kept} accepted", flush=True)
 
+    if not records:
+        raise RuntimeError("No eligible photos found")
     manifest = {
         "source": "iNaturalist",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "place_id": place_id,
         "purpose": "VIHANG transfer-learning photo intake",
         "excluded_prior_photos": len(previous),
+        "target_per_species": photos_per_species,
         "rejected_downloaded_candidates": dict(rejected),
         "photos": records,
     }
@@ -201,6 +207,8 @@ def main():
     parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 81), metavar="1..80")
     parser.add_argument("--taxon-id", type=int, action="append", choices=TAXA, help="Collect only these taxa")
     parser.add_argument("--place-id", type=int, default=INDIA, help="iNaturalist place ID")
+    parser.add_argument("--max-pages", type=int, default=MAX_PAGES, choices=range(1, 21), metavar="1..20")
+    parser.add_argument("--allow-shortfall", action="store_true", help="Keep eligible photos when some taxa miss the target")
     parser.add_argument("--exclude-manifest", type=Path, action="append", default=[],
                         help="Exclude photo IDs, observation IDs, contributors and hashes from this earlier intake")
     parser.add_argument("--preview-cache", type=Path, help="Local directory for reusable small previews")
@@ -215,7 +223,8 @@ def main():
     with TemporaryDirectory(dir=args.output.parent) as temporary:
         collection = Path(temporary) / "photos"
         collection.mkdir()
-        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous, args.place_id)
+        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous, args.place_id,
+                args.max_pages, args.allow_shortfall)
         collection.rename(args.output)
 
 

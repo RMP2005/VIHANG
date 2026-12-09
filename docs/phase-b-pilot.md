@@ -87,3 +87,26 @@ The local manifest is `datasets/raw/inat-kingfisher-expansion-v1/manifest.json` 
 ```sh
 .venv/bin/python ml/collect_pilot.py datasets/raw/inat-kingfisher-next --taxon-id 2599 --taxon-id 204519 --photos-per-species 24 --exclude-manifest datasets/raw/inat-india-pilot-v3/manifest.json --exclude-manifest datasets/raw/inat-kingfisher-expansion-v1/manifest.json
 ```
+
+## Larger independent six-species test
+
+The next evaluation uses a single India-wide batch with a target of 30 photos per species. The same photo-level CC0/CC BY filter, contributor caps, visual review and duplicate checks apply. The collector and evaluator exclude the original pilot, kingfisher expansion and the separate Bengaluru sanity-check collections. This is an additional iNaturalist test of the saved six-species checkpoint. Bengaluru field validation has its own collection protocol.
+
+```sh
+.venv/bin/python ml/collect_pilot.py datasets/raw/inat-six-species-holdout-v2 --photos-per-species 30 --max-pages 15 --allow-shortfall --preview-cache datasets/raw/.inat-small-preview-cache --exclude-manifest datasets/raw/inat-india-pilot-v3/manifest.json --exclude-manifest datasets/raw/inat-kingfisher-expansion-v1/manifest.json --exclude-manifest datasets/raw/inat-bengaluru-smoke-v1/manifest.json
+```
+
+If a taxon runs short, report its actual count and keep the same acceptance rules. Visual review takes place before prediction. The per-species denominators and raw prediction scores are retained with the result.
+
+The collector acquired 180 candidates. Screening excluded 44 previews, including a visually repeated shot. One evaluation run scored 136 photos from 64 contributor groups with the original checkpoint. It matched 112 reference labels (82.4% Top-1, 0.831 macro-F1). The earlier 36/41 score describes a different test sample.
+
+| Species | Correct / tested |
+| --- | ---: |
+| Asian Green Bee-eater | 23 / 26 |
+| Common Kingfisher | 20 / 25 |
+| Common Myna | 20 / 22 |
+| Indian Peafowl | 16 / 17 |
+| Indian Roller | 17 / 22 |
+| White-throated Kingfisher | 16 / 24 |
+
+White-throated Kingfisher again had the most misses. Three were labeled Common Kingfisher and three Indian Roller. Preserve this batch as evaluation evidence. The local report is `runs/six-species-holdout-v2/predictions.json`.

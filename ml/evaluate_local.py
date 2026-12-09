@@ -1,6 +1,7 @@
 """Check an existing classifier against separately reviewed photos."""
 
 import argparse
+from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -23,6 +24,28 @@ def verify_holdout(rows, previous):
             raise ValueError(f"Possible duplicate in photo {row['photo_id']}")
 
 
+def summarize(predictions):
+    actual = Counter(row["expected"] for row in predictions)
+    predicted = Counter(row["predicted"] for row in predictions)
+    correct = Counter(row["expected"] for row in predictions if row["correct"])
+    per_species = {}
+    for species, count in sorted(actual.items()):
+        hits = correct[species]
+        per_species[species] = {
+            "tested": count,
+            "correct": hits,
+            "recall": hits / count,
+            "f1": 2 * hits / (count + predicted[species]),
+        }
+    return {
+        "tested": len(predictions),
+        "correct": correct.total(),
+        "accuracy": correct.total() / len(predictions),
+        "macro_f1_over_tested_species": sum(row["f1"] for row in per_species.values()) / len(per_species),
+        "per_species": per_species,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
@@ -39,28 +62,39 @@ def main():
     verify_holdout(rows, previous)
     model, classes = load_classifier(args.checkpoint)
     supported_taxa = {species["taxon_id"] for species in classes}
+    paths = []
+    for row in rows:
+        if row["taxon_id"] not in supported_taxa:
+            parser.error(f"Photo {row['photo_id']} is outside this model's supported species")
+        name = row["file"]
+        if Path(name).name != name:
+            parser.error("Photo filename must be relative to the manifest directory")
+        path = args.manifest.parent / name
+        if sha256(path.read_bytes()).hexdigest() != row["sha256"]:
+            parser.error(f"Photo {row['photo_id']} does not match its checksum")
+        paths.append(path)
+
     predictions = []
+    batch_size = 16
     with torch.inference_mode():
-        for row in rows:
-            if row["taxon_id"] not in supported_taxa:
-                parser.error(f"Photo {row['photo_id']} is outside this model's supported species")
-            name = row["file"]
-            if Path(name).name != name:
-                parser.error("Photo filename must be relative to the manifest directory")
-            path = args.manifest.parent / name
-            if sha256(path.read_bytes()).hexdigest() != row["sha256"]:
-                parser.error(f"Photo {row['photo_id']} does not match its checksum")
-            scores = model(read_image(path).unsqueeze(0))[0].softmax(0)
-            index = scores.argmax().item()
-            prediction = classes[index]
-            predictions.append({
-                "photo_id": row["photo_id"],
-                "expected": row["common_name"],
-                "predicted": prediction["common_name"],
-                "correct": prediction["taxon_id"] == row["taxon_id"],
-                "raw_score": scores[index].item(),
-            })
-    print(json.dumps({"place_id": manifest["place_id"], "predictions": predictions}, indent=2))
+        for start in range(0, len(paths), batch_size):
+            end = start + batch_size
+            images = torch.stack([read_image(path) for path in paths[start:end]])
+            scores, indices = model(images).softmax(dim=1).max(dim=1)
+            for row, score, index in zip(rows[start:end], scores.tolist(), indices.tolist()):
+                prediction = classes[index]
+                predictions.append({
+                    "photo_id": row["photo_id"],
+                    "expected": row["common_name"],
+                    "predicted": prediction["common_name"],
+                    "correct": prediction["taxon_id"] == row["taxon_id"],
+                    "raw_score": score,
+                })
+    print(json.dumps({
+        "place_id": manifest["place_id"],
+        "summary": summarize(predictions),
+        "predictions": predictions,
+    }, indent=2))
 
 
 if __name__ == "__main__":
