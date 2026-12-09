@@ -153,6 +153,7 @@ def summarize(logits, targets, classes):
         })
     return {
         "accuracy": predicted.eq(targets).float().mean().item(),
+        "top_5_accuracy": logits.topk(min(5, n), dim=1).indices.eq(targets[:, None]).any(dim=1).float().mean().item(),
         "macro_precision": sum(item["precision"] for item in per_class) / n,
         "macro_recall": sum(item["recall"] for item in per_class) / n,
         "macro_f1": sum(item["f1"] for item in per_class) / n,

@@ -41,6 +41,7 @@ def summarize(predictions):
         "tested": len(predictions),
         "correct": correct.total(),
         "accuracy": correct.total() / len(predictions),
+        "top_5_accuracy": sum(row["top_5_correct"] for row in predictions) / len(predictions),
         "macro_f1_over_tested_species": sum(row["f1"] for row in per_species.values()) / len(per_species),
         "per_species": per_species,
     }
@@ -80,15 +81,19 @@ def main():
         for start in range(0, len(paths), batch_size):
             end = start + batch_size
             images = torch.stack([read_image(path) for path in paths[start:end]])
-            scores, indices = model(images).softmax(dim=1).max(dim=1)
-            for row, score, index in zip(rows[start:end], scores.tolist(), indices.tolist()):
-                prediction = classes[index]
+            scores, indices = model(images).softmax(dim=1).topk(min(5, len(classes)), dim=1)
+            for row, ranked_scores, ranked_indices in zip(rows[start:end], scores.tolist(), indices.tolist()):
+                ranked = [classes[index] for index in ranked_indices]
+                prediction = ranked[0]
                 predictions.append({
                     "photo_id": row["photo_id"],
                     "expected": row["common_name"],
                     "predicted": prediction["common_name"],
                     "correct": prediction["taxon_id"] == row["taxon_id"],
-                    "raw_score": score,
+                    "top_5_correct": any(item["taxon_id"] == row["taxon_id"] for item in ranked),
+                    "raw_score": ranked_scores[0],
+                    "top_three": [{"species": item["common_name"], "score": score}
+                                  for item, score in zip(ranked[:3], ranked_scores)],
                 })
     print(json.dumps({
         "place_id": manifest["place_id"],

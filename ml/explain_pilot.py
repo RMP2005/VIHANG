@@ -20,7 +20,11 @@ def explain(model, image, temperature):
         activation.append(output)
 
     backbone = model[0]
-    layer = backbone.layer4 if hasattr(backbone, "layer4") else backbone.features
+    if hasattr(backbone, "encoder"):
+        # Image tokens still contribute to the classification token before final attention.
+        layer = backbone.encoder.layers[-1].ln_1
+    else:
+        layer = backbone.layer4 if hasattr(backbone, "layer4") else backbone.features
     hook = layer.register_forward_hook(capture)
     try:
         logits = model(image_tensor(image).unsqueeze(0).requires_grad_(True))
@@ -29,6 +33,10 @@ def explain(model, image, temperature):
     scores, labels = (logits.detach()[0] / temperature).softmax(0).topk(min(3, logits.shape[1]))
     features = activation[0]
     gradient, = torch.autograd.grad(logits[0, labels[0]], features)
+    if features.ndim == 3:
+        grid = backbone.image_size // backbone.patch_size
+        features = features[:, 1:].unflatten(1, (grid, grid)).permute(0, 3, 1, 2)
+        gradient = gradient[:, 1:].unflatten(1, (grid, grid)).permute(0, 3, 1, 2)
     heatmap = (features * gradient.mean(dim=(2, 3), keepdim=True)).sum(dim=1, keepdim=True).relu()
     heatmap = F.interpolate(heatmap, size=(image.height, image.width), mode="bilinear", align_corners=False)[0, 0]
     peak = heatmap.max().item()
