@@ -28,12 +28,12 @@ type SurveyReport = {
 };
 
 const metrics = [
-  ["confirmed_records", "Individuals"],
-  ["richness", "Species richness"],
-  ["shannon", "Shannon"],
-  ["simpson_1_minus_d", "Simpson (1 − D)"],
-  ["pielou_evenness", "Pielou evenness"],
-  ["chao1", "Chao1"],
+  ["confirmed_records", "Individuals", "All birds counted during the visit."],
+  ["richness", "Species richness", "How many different species were seen."],
+  ["shannon", "Shannon", "Combines the number of species with how evenly birds are spread across them."],
+  ["simpson_1_minus_d", "Simpson (1 − D)", "How likely two sampled birds represent different species."],
+  ["pielou_evenness", "Pielou evenness", "How evenly birds are spread across observed species, from 0 to 1."],
+  ["chao1", "Chao1", "Estimates total richness using species seen only once or twice."],
 ] as const;
 
 function measured(value: number | null) {
@@ -159,8 +159,8 @@ export function SurveyJournal({ source }: { source: Source }) {
 
   return (
     <section id="surveys" className="journal" aria-labelledby="survey-heading">
-      <h2 id="survey-heading">Standardized surveys</h2>
-      <p>Record individuals seen during one complete, timed checklist. Count each bird once.</p>
+      <h2 id="survey-heading">Bird surveys</h2>
+      <p>Count each bird once during a timed visit. Save a checklist to see what it tells you about that visit.</p>
       <div className="workbench survey">
         <section aria-labelledby="survey-entry-heading">
           <h3 id="survey-entry-heading">New {source} survey</h3>
@@ -183,10 +183,13 @@ export function SurveyJournal({ source }: { source: Source }) {
               <button className="secondary" type="button" disabled={rows.length >= 200}
                 onClick={() => setRows(items => [...items, { id: crypto.randomUUID(), species: "", count: "" }])}>Add species</button>
               {rows.length === 0 && <p className="note">Leave the list empty for a complete survey with zero confirmed birds.</p>}
-              <label>Habitat observations <small>Optional. Describe visible conditions, such as litter or bank erosion.</small>
-                <textarea name="habitat_notes" rows={2} maxLength={500} /></label>
-              <label>Suggested follow-up <small>Optional. Record an action or something to check during a repeat visit.</small>
-                <textarea name="follow_up" rows={2} maxLength={500} /></label>
+              <details className="metric-details survey-notes">
+                <summary>Add habitat notes</summary>
+                <label>Habitat observations <small>Optional. Describe what you saw, such as litter near the bank.</small>
+                  <textarea name="habitat_notes" rows={2} maxLength={500} /></label>
+                <label>Suggested follow-up <small>Optional. Describe what to check on a repeat visit.</small>
+                  <textarea name="follow_up" rows={2} maxLength={500} /></label>
+              </details>
               <label className="check"><input type="checkbox" name="standardized_complete" required /> I reviewed the complete checklist.</label>
               <button>{busy ? "Working…" : `Save ${source} survey`}</button>
             </fieldset>
@@ -201,9 +204,19 @@ export function SurveyJournal({ source }: { source: Source }) {
           </div>}
           {report ? <div aria-live="polite">
             <p>{report.survey.site} · {report.survey.observed_on} · {report.survey.duration_minutes} min</p>
-            <dl className="stats">
-              {metrics.map(([metric, label]) => <div key={metric}><dt>{label}</dt><dd>{measured(report.summary[metric])}</dd></div>)}
+            <dl className="stats overview-counts">
+              <div><dt>Birds counted</dt><dd>{report.summary.confirmed_records}</dd></div>
+              <div><dt>Different species</dt><dd>{report.summary.richness}</dd></div>
             </dl>
+            <details className="metric-details">
+              <summary>Diversity measures and what they mean</summary>
+              <dl className="stats">
+                {metrics.slice(2).map(([metric, label, description]) => <div key={metric}>
+                  <dt>{label}</dt><dd>{measured(report.summary[metric])}<small>{description}</small></dd>
+                </div>)}
+              </dl>
+              <p className="note">A dash means the checklist has too few counts to calculate that measure.</p>
+            </details>
             <section className="survey-impact" aria-labelledby="survey-impact-heading">
               <h4 id="survey-impact-heading">Environmental impact and follow-up</h4>
               <p>{impactContext(report)} {impactEvidence}</p>

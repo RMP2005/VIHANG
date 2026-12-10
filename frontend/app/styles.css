@@ -87,6 +87,13 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px
 .observatory .stats { padding: 12px 0; }
 .observatory .journal { margin-top: 44px; }
 @media(max-width:440px){.workspace-header .brand-hindi { display:none; }}
+.overview-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.overview-counts dd { font-size: 2.15rem; }
+.metric-details { margin: 12px 0; }
+.metric-details summary { cursor: pointer; font-size: .91rem; color: var(--forest); font-weight: 650; }
+.metric-details[open] summary { margin-bottom: 9px; }
+.metric-details .stats small, .overview-counts small { line-height: 1.35; margin-top: 3px; }
+.sighting-title { margin: 19px 0 5px; font-size: 1rem; }
 .observatory .file-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .observatory .file-input:focus-visible + .photo-label { outline: 3px solid #bd713e; outline-offset: 3px; }
 .observatory .file-input:disabled + .photo-label { cursor: wait; opacity: .75; }

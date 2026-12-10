@@ -136,7 +136,7 @@ export default function Observatory() {
               <label htmlFor="bird-photo" className="photo-label">
                 {preview ? <img src={showHeatmap && prediction?.overlay ? prediction.overlay : preview}
                   alt={showHeatmap ? "Grad-CAM overlay of the uploaded bird" : "Uploaded bird preview"} /> :
-                  <span>Choose a bird photo<small>JPEG, PNG or WebP, up to 8 MB</small></span>}
+                  <span>Choose a bird photo<small>JPEG, PNG or WebP</small></span>}
               </label>
               <div className="actions">
                 <button disabled={!file || !!busy}>{busy === "predict" ? "Identifying…" : "Identify bird"}</button>
@@ -177,20 +177,27 @@ export default function Observatory() {
         </div>
 
         <section id="journal" className="journal">
-          <div className="journal-heading"><h2>Sighting journal</h2>
+          <div className="journal-heading"><h2>Biodiversity overview</h2>
             <label><span id="record-type-label">Record type</span><select aria-labelledby="record-type-label" value={source} disabled={!!busy} onChange={event => setSource(event.target.value as Source)}>
               <option value="demo">Demo records</option><option value="field">Field records</option>
             </select></label>
           </div>
           {journalError && <p role="alert" className="error">{journalError}</p>}
-          {summary && <dl className="stats">
-            <div><dt>Confirmed records</dt><dd>{summary.confirmed_records}</dd></div>
-            <div><dt>Species richness</dt><dd>{summary.richness}</dd></div>
-            <div><dt>Shannon</dt><dd>{format(summary.shannon)}</dd></div>
-            <div><dt>Simpson</dt><dd>{format(summary.simpson_1_minus_d)}</dd></div>
-            <div><dt>Pielou evenness</dt><dd>{format(summary.pielou_evenness)}</dd></div>
-          </dl>}
-          <p className="note">These indices describe saved records. Chao1 needs a standardized survey.</p>
+          {summary && <>
+            <dl className="stats overview-counts">
+              <div><dt>Saved sightings</dt><dd>{summary.confirmed_records}<small>Photos you reviewed and confirmed.</small></dd></div>
+              <div><dt>Different species</dt><dd>{summary.richness}<small>Unique species in those sightings.</small></dd></div>
+            </dl>
+            {summary.confirmed_records > 0 && <details className="metric-details">
+              <summary>Diversity measures for these sightings</summary>
+              <dl className="stats">
+                <div><dt>Shannon</dt><dd>{format(summary.shannon)}<small>Combines the number of species with how evenly they appear.</small></dd></div>
+                <div><dt>Simpson</dt><dd>{format(summary.simpson_1_minus_d)}<small>How likely two sampled records represent different species.</small></dd></div>
+                <div><dt>Pielou evenness</dt><dd>{format(summary.pielou_evenness)}<small>How evenly sightings are shared among species, from 0 to 1.</small></dd></div>
+              </dl>
+            </details>}
+          </>}
+          <h3 className="sighting-title">Sighting journal</h3>
           {summary && (observations.length === 0 ? <p>No {source} sightings saved yet.</p> :
             <ul className="sightings">{observations.map(item => <li key={item.request_id}>
               <span>{item.common_name}<small>{item.scientific_name}</small></span>
