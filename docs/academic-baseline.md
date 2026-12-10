@@ -32,6 +32,8 @@ The live review threshold belongs to the earlier six-species checkpoint. The wid
 
 The snapshot SHA-256 is `4520c64cd0fff7cb45aa617521347e33d8095fae76910cab52f9bf97ecc19563`. The split SHA-256 is `9b2a321294a1a771895e17af7832c58b3a1dcec8f59f8785f38364e5b16ab32f`.
 
+The closeout audit reopened 1,842 files and checked license fields, dimensions, checksums, fingerprints and the five protected manifests. All files passed. The snapshot contains 1,801 CC BY files and 41 CC0 files. The smallest class has 22 training photos, and the smallest test class has five photos. The frozen baseline can be used for the academic demonstration. The 2,500-photo target and unseen Bengaluru validation remain separate, open milestones. Closeout evidence is stored locally under `runs/academic-reviewed-final-audit/`.
+
 ## Reproduce
 
 The raw manifests, visual decisions, copied previews, checkpoints and inference artifacts stay local. The training script starts from the official frozen ImageNet feature extractors and fits a linear head on MPS-extracted features. The image recipe remains padded and normalized 224 × 224 with training-only flips. The seed is 24 and validation macro-F1 selects the checkpoint.

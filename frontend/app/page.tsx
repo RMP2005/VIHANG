@@ -109,7 +109,7 @@ export default function Observatory() {
 
   return (
     <>
-      <header><a href="/" className="mark">VIHANG <span lang="hi">विहंग</span></a><nav aria-label="Observatory"><a href="#journal">Sightings</a><a href="#surveys">Surveys</a></nav></header>
+      <header><a href="/" className="mark">VIHANG <span lang="hi">विहंग</span></a><nav aria-label="Observatory"><a href="/habitat">Habitat</a><a href="#journal">Sightings</a><a href="#surveys">Surveys</a></nav></header>
       <main>
         <section className="intro">
           <h1>Bird observatory</h1>

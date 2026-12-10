@@ -52,7 +52,7 @@ select, textarea, input:not([type="checkbox"]):not([type="file"]) { display: blo
   .workbench { grid-template-columns: 1fr; }
   .review { border-left: 0; border-top: 1px solid var(--line); }
 }
-header nav { display: flex; gap: 16px; }
+header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px clamp(8px, 2vw, 16px); }
 .survey h3 { margin: 0 0 16px; font-size: 1rem; }
 .survey fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
 .survey-row { display: grid; grid-template-columns: minmax(0, 1fr) 78px auto; gap: 7px; align-items: center; }
