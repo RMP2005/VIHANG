@@ -9,7 +9,7 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 from audit_intake import SHEET_CAPACITY
-from collect_pilot import ACADEMIC_TAXA
+from collect_pilot import ACADEMIC_TAXA, HASH_DISTANCE
 from evaluate_local import verify_holdout
 from train_pilot import photographer_groups, prepare_splits, write_json
 
@@ -56,6 +56,12 @@ def main():
     for key in ("photo_id", "observation_id", "sha256", "file"):
         if len({row[key] for row in selected}) != len(selected):
             parser.error(f"The combined reviews share a {key}")
+    fingerprints = set()
+    for row in selected:
+        value = int(row["dhash"], 16)
+        if any((value ^ prior).bit_count() <= HASH_DISTANCE for prior in fingerprints):
+            parser.error(f"The combined reviews contain a possible repeat of photo {row['photo_id']}")
+        fingerprints.add(value)
     if not {row["taxon_id"] for row in selected} <= ACADEMIC_TAXA.keys():
         parser.error("The intake includes an unapproved candidate taxon ID")
 

@@ -2,7 +2,7 @@
 
 Intelligence for the wild.
 
-VIHANG is the local bird identification and biodiversity monitoring application planned for the BMSIT&M BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The workspace contains the discovery evidence, a 25-species source audit and a small six-species classifier.
+VIHANG is the local bird identification and biodiversity monitoring application for the BMSIT&M BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The browser demo uses a calibrated six-species classifier. The workspace also contains a separate 25-species grouped model comparison.
 
 ## Project files
 
@@ -10,6 +10,7 @@ VIHANG is the local bird identification and biodiversity monitoring application 
 - [Dataset verification](datasets/README.md) identifies the original publisher, class coverage, count discrepancy and acquisition criteria.
 - [Six-species pilot report](docs/phase-b-pilot.md) records the India and Karnataka photo coverage and the first training experiment.
 - [Model comparison](docs/model-comparison.md) records the overlapping evaluation sets, mistakes and local latency.
+- [Grouped academic baseline](docs/academic-baseline.md) records the wider dataset and the fixed 25-species comparison.
 - [Architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [progress tracker](docs/progress.md) and [decision log](docs/decisions.md) describe implementation and remaining work.
 - [Literature matrix](research/literature.md) connects the papers to choices and evaluation.
 - [AGENTS.md](AGENTS.md) contains standing engineering and academic requirements.

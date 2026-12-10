@@ -13,7 +13,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset, TensorDataset
 import torchvision
 
-from pilot_model import PREPROCESS, WEIGHTS, load_backbone, read_image
+from pilot_model import BACKBONE_WEIGHTS, PREPROCESS, load_backbone, read_image
 
 SPLITS = ("train", "validation", "test")
 BATCH_SIZE = 24
@@ -224,7 +224,8 @@ def run(args, output):
     split_counts = {key: dict(Counter(row["common_name"] for row in value)) for key, value in records.items()}
     print("Split counts:", json.dumps(split_counts), flush=True)
     device = ("mps" if torch.backends.mps.is_available() else "cpu") if args.device == "auto" else args.device
-    backbone = load_backbone(device)
+    backbone = load_backbone(device, args.backbone)
+    weights = BACKBONE_WEIGHTS[args.backbone]
     root = args.manifest.parent
     train = extract(backbone, root, records["train"], device, mirror=True)
     validation = extract(backbone, root, records["validation"], device)
@@ -235,7 +236,7 @@ def run(args, output):
     write_json(output / "split.json", {"seed": args.seed, "classes": classes, "partitions": records})
     write_json(output / "test_predictions.json", predictions)
     write_json(output / "metrics.json", {
-        "model": f"ResNet-50 {WEIGHTS.name}, frozen backbone, linear head",
+        "model": f"{args.backbone} {weights.name}, frozen backbone, linear head",
         "seed": args.seed,
         "manifest_sha256": sha256(args.manifest.read_bytes()).hexdigest(),
         "split_counts": split_counts,
@@ -254,7 +255,8 @@ def run(args, output):
         "test": metrics,
     })
     torch.save({
-        "backbone_weights": WEIGHTS.name,
+        "backbone": args.backbone,
+        "backbone_weights": weights.name,
         "preprocess": PREPROCESS,
         "classes": classes,
         "head": head.state_dict(),
@@ -271,6 +273,7 @@ def main():
     parser.add_argument("--seed", type=int, default=24)
     parser.add_argument("--epochs", type=int, choices=range(1, 41), default=20, metavar="1..40")
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
+    parser.add_argument("--backbone", choices=BACKBONE_WEIGHTS, default="resnet50")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output directory")
