@@ -114,7 +114,7 @@ export default function Observatory() {
       <main className="observatory">
         <section className="intro">
           <h1>Bird observatory</h1>
-          <p>Upload a photo, review the model’s suggestions and record the bird you confirm. The live model supports six South Indian species.</p>
+          <p>Identify and record bird sightings around Bengaluru. The live demo suggests matches for six species and was trained on photos from across India.</p>
         </section>
         <div id="identify" className="workbench recognition-workbench">
           <section aria-labelledby="upload-heading">

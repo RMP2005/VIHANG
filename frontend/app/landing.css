@@ -1,17 +1,49 @@
-.landing { min-height: 100svh; position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto; overflow: clip; background: #c8e5e4; color: #15382b; }
-.landing-header { position: relative; background: #f7faf4e0; color: #15382b; border-bottom: 1px solid #2449361c; padding: 17px clamp(20px,5vw,82px); z-index: 2; }
+.landing { --landing-gutter: clamp(20px, 6vw, 104px); min-height: 100svh; position: relative; isolation: isolate; overflow: clip; background: #c8e5e4; color: #15382b; }
+.landing-header { position: absolute; inset: 0 0 auto; background: #f7faf4e0; color: #15382b; border-bottom: 1px solid #2449361c; padding: 17px var(--landing-gutter); z-index: 2; }
 .landing-header nav { gap: clamp(14px,3vw,40px); }
 .landing-header nav a { text-decoration: none; font-size: .94rem; font-weight: 650; }
 .landing-header nav a:hover { text-decoration: underline; }
-.landing-main { position: relative; z-index: 1; margin: 0; min-width: 0; width: 100%; max-width: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 42px 20px 90px; text-align: center; pointer-events: none; }
-.landing-main h1 { font-size: clamp(4rem,9.8vw,9.4rem); line-height: .86; letter-spacing: -.082em; max-width: 12ch; margin: 0 0 28px; text-wrap: nowrap; }
-.landing-main p { max-width: 34ch; margin: 0 0 25px; color: #244637; font-size: clamp(.99rem,1.4vw,1.22rem); line-height: 1.55; }
+.landing-main { position: relative; z-index: 1; margin: 0; width: 100%; max-width: none; padding: 0; pointer-events: none; }
+.landing-hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 105px var(--landing-gutter) 118px; text-align: center; }
+.landing-hero h1 { font-size: clamp(4rem,9.8vw,9.4rem); line-height: .86; letter-spacing: -.082em; max-width: 12ch; margin: 0 0 28px; text-wrap: nowrap; }
+.landing-hero p { max-width: 36ch; margin: 0 0 25px; color: #244637; font-size: clamp(.99rem,1.4vw,1.22rem); line-height: 1.55; }
 .explore-model { pointer-events: auto; display: inline-flex; align-items: center; gap: 23px; background: #123e2e; border: 1px solid #255844; color: #fff; padding: 13px 21px; border-radius: 3px; font-size: 1rem; font-weight: 650; text-decoration: none; }
 .explore-model:hover { background: #205440; }
-.landing-footer { color: #fff; background: linear-gradient(0deg,#143629b8,#14362900); padding: 22px clamp(20px,5vw,82px) 16px; min-height: 82px; display: flex; align-items: end; justify-content: flex-end; position: relative; font-size: .83rem; pointer-events: none; }
-.landing-footer a { pointer-events: auto; }
-.flight-backdrop, .flight-still, .flight-sky, .flight-canvas { position: absolute; inset: 0; }
-.flight-backdrop { z-index: -1; }
+.story-jump { pointer-events: auto; position: absolute; bottom: 52px; display: inline-flex; gap: 10px; align-items: center; padding: 8px 12px; background: #f7faf4; border-radius: 3px; font-size: .87rem; font-weight: 650; text-decoration: none; }
+.story-jump:hover { text-decoration: underline; }
+.story-slide { --stack-direction: 1; min-height: 90svh; display: flex; align-items: center; padding: clamp(60px,12vh,128px) var(--landing-gutter); perspective: 1100px; }
+.story-slide--right { --stack-direction: -1; justify-content: flex-end; }
+.story-stack { width: min(100%, 530px); display: grid; justify-items: start; transform-style: preserve-3d; }
+.story-slide--right .story-stack { justify-items: end; }
+.story-card { pointer-events: auto; position: relative; z-index: 1; width: 100%; padding: clamp(25px,4vw,48px); background: #f7faf4; border-radius: 14px; box-shadow: 0 22px 55px #14362935; }
+.story-card h2 { font-size: clamp(2.6rem,4.9vw,4.55rem); letter-spacing: -.04em; max-width: 11ch; text-wrap: balance; }
+.story-card p { color: #244637; font-size: clamp(1rem,1.4vw,1.12rem); max-width: 40ch; }
+.story-card a { display: inline-block; margin-top: 12px; font-weight: 680; }
+.story-card a:hover { color: #2c7154; }
+.story-stack .story-note { pointer-events: auto; width: min(92%, 408px); margin: -13px calc(var(--stack-direction) * -13px) 0 calc(var(--stack-direction) * 13px); padding: 32px 22px 18px; background: #194632; color: #f7faf4; border-radius: 12px; font-size: .95rem; line-height: 1.45; }
+.landing-footer { min-height: 100svh; display: grid; align-items: end; position: relative; padding: 24px var(--landing-gutter); pointer-events: none; }
+.habitat-link, .flight-hint { width: fit-content; margin: 0; color: #fff; background: #15382b; border-radius: 3px; padding: 7px 11px; font-size: .83rem; }
+.habitat-link { justify-self: end; pointer-events: auto; }
+.flight-hint { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) { scroll-behavior: smooth; }
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  .landing:has(.flight-backdrop[data-active="true"]) .flight-hint { display: block; grid-area: 1 / 1; }
+  .habitat-link { grid-area: 1 / 1; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story-slide { view-timeline-name: --story-slide; }
+    .story-stack { animation: story-depth linear both; animation-timeline: --story-slide; animation-range: entry 0% cover 90%; }
+    @keyframes story-depth {
+      0%, 100% { transform: translate3d(calc(var(--stack-direction) * -30px), 18px, -95px) rotateY(calc(var(--stack-direction) * 12deg)); }
+      42%, 64% { transform: none; }
+    }
+  }
+}
+.flight-still, .flight-sky, .flight-canvas { position: absolute; inset: 0; }
+.flight-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .flight-still, .flight-sky { background: center / cover no-repeat; }
 .flight-still { background-image: url("/flight/sky.webp"); transition: opacity .4s ease-out; }
 .flight-still img { position:absolute; width:clamp(240px,34vw,535px); height:auto; left:clamp(-140px,-5vw,-38px); top:7%; clip-path:polygon(30% 44.4%,36.9% 43.2%,40% 41.8%,45.2% 40.4%,41% 38.3%,40.2% 34.5%,41% 29%,42% 27.5%,43% 27.7%,46.3% 24.2%,47% 24.6%,47.8% 27%,60.5% 41.7%,63.2% 44.3%,77.5% 45.3%,78.8% 47.8%,92% 50.4%,92% 51.5%,78% 49.7%,78.3% 51.7%,62.7% 50.6%,60.5% 54.8%,57.8% 60%,54.9% 65.5%,51.5% 70.6%,49.9% 73.8%,48.7% 74%,45.4% 68.8%,42.5% 64.8%,41% 57.4%,41.4% 50.5%,36.5% 45.4%); }
@@ -21,7 +53,7 @@
 .flight-sky, .flight-canvas { opacity: 0; transition: opacity .65s ease-out; }
 .flight-backdrop[data-active="true"] .flight-sky, .flight-backdrop[data-active="true"] .flight-canvas { opacity: 1; }
 .flight-backdrop[data-active="true"] .flight-still { opacity: 0; }
-.landing-intro { z-index: 8; position: absolute; inset: 0; background: #f7faf4; color: #15382b; display: grid; place-items: center; pointer-events: none; animation: wordmark-release 1.25s ease-out forwards; }
+.landing-intro { z-index: 8; position: absolute; inset: 0 0 auto; height: 100svh; background: #f7faf4; color: #15382b; display: grid; place-items: center; pointer-events: none; animation: wordmark-release 1.25s ease-out forwards; }
 .landing-intro .brand { font-size: clamp(2rem,8vw,6rem); }
 @keyframes wordmark-release { 0%,38% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @media(max-width:650px) {
@@ -30,10 +62,12 @@
   .landing-header nav { gap: 9px; }
   .landing-header nav a { font-size: .78rem; }
   .landing-header .brand-hindi { display: none; }
-  .landing-main { padding: 112px 16px 90px; }
-  .landing-main h1 { font-size: clamp(3.25rem,10.9vw,5.5rem); margin-bottom: 19px; }
-  .landing-main p { max-width: 29ch; margin-bottom: 20px; }
-  .landing-footer { row-gap: 6px; min-height: 85px; }
+  .landing-hero { padding: 105px 16px 112px; }
+  .landing-hero h1 { font-size: clamp(2.8rem,11.3vw,5.5rem); margin-bottom: 19px; }
+  .landing-hero p { max-width: 29ch; margin-bottom: 20px; }
+  .story-jump { bottom: 37px; }
+  .story-slide { padding-inline: clamp(22px,7vw,45px); }
+  .landing .flight-hint { display: none; }
   .flight-still img { left:-38px; top:7%; }
 }
 @media(prefers-reduced-motion:reduce) {

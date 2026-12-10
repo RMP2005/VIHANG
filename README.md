@@ -2,7 +2,51 @@
 
 Intelligence for the wild.
 
-VIHANG is the local bird identification and biodiversity monitoring application for the BMSIT&M BAIP508 Environmental Science project, “Deep Learning-Based Bird Species Recognition.” The browser demo uses a calibrated six-species classifier. The workspace also contains a separate 25-species grouped model comparison.
+VIHANG is a bird identification and biodiversity monitoring project for BMSIT&M's BAIP508 Environmental Science course. It is designed for recording sightings around Bengaluru. The live observatory suggests up to three species from a single photo, shows a heatmap when available and saves the identification after you confirm it.
+
+## Screenshots
+
+| Interactive landing | Bird observatory |
+| --- | --- |
+| ![VIHANG landing with animated birds, a skyline and the Explore the model button](docs/screenshots/landing.webp) | ![Bird observatory with a Common Myna photo, model suggestions and a heatmap](docs/screenshots/observatory.webp) |
+
+| Photo identification walkthrough | Biodiversity walkthrough |
+| --- | --- |
+| ![Left card stack explaining the photo identification process](docs/screenshots/identify.webp) | ![Right card stack explaining how confirmed bird counts become survey reports](docs/screenshots/biodiversity.webp) |
+
+The landing has three content screens. The two walkthroughs use scroll-driven depth, then open onto a clear sky with the flock still flying. Move a cursor through the sky to guide one bird while the others continue their routes. Reduced-motion and unsupported WebGL browsers get a still image and the same walkthrough content. [Flight assets and photo credits](docs/flight-landing.md) · [Observatory screenshot credit](docs/screenshots/credits.md)
+
+## Models and why we used them
+
+All four classifiers in the 25-species comparison started with ImageNet-pretrained backbones. The project froze each backbone, trained a small classification head and compared them on the same contributor-grouped split. The common 224 × 224 preprocessing and split keep the comparison consistent.
+
+| Model | Why it is in the project | Where it runs |
+| --- | --- | --- |
+| **ResNet-50** | Residual connections help train deep networks. The pretrained convolutional backbone provides a conventional transfer-learning baseline and supports the live Grad-CAM workflow. | Calibrated six-species browser demo and 25-species comparison |
+| **EfficientNet-B0** | A compact convolutional baseline tests whether a smaller model can provide comparable results. | 25-species comparison |
+| **ConvNeXt-Tiny** | A modern convolutional design tests whether an updated backbone can improve the same classification task. | 25-species comparison. Best held-out Top-1 at **80.0% (228/285)**, with **0.794** macro-F1 |
+| **ViT-B/16** | A Vision Transformer processes an image as patches. It provides an attention-based comparison with the convolutional models. | 25-species comparison |
+| **YOLOv8n** | The detector proposes boxes around birds so a classifier can evaluate individual crops. | Standalone localization experiment. Browser integration and annotated field detection metrics are pending |
+
+Temperature scaling adjusts the live model’s confidence. A separate review threshold flags weak suggestions for manual checking. Grad-CAM highlights image regions that influenced the leading result. The calibrated six-species run, the detector probe and the 25-species comparison have separate results. [Confidence and heatmaps](docs/confidence-gate.md) · [Detector probe](docs/detector-probe.md) · [Full comparison](docs/academic-baseline.md)
+
+## Dataset, scope and limitations
+
+- **Bengaluru is the field focus.** The live demo training data came from India-wide iNaturalist collections. The project also audited Karnataka coverage and ran a Bengaluru check on two public photos. An independently collected and annotated Bengaluru field set is still pending.
+- **Six species are available in the browser.** Asian Green Bee-eater, Common Kingfisher, White-throated Kingfisher, Common Myna, Indian Peafowl and Indian Roller. The academic comparison covers 25 candidate species with 1,842 reviewed photos from Indian and supplemental Asian sources. Contributor-grouped train, validation and test partitions keep recorded contributor groups in a single split. The working target is 2,500–5,000 usable, rights-checked photos.
+- **The wider model is a research baseline.** Its best 80.0% was on the held-out academic split. The 90% goal remains a target. Wider confidence calibration and independent local validation are pending.
+
+[Pilot and regional coverage](docs/phase-b-pilot.md) · [25-species dataset and results](docs/academic-baseline.md) · [Bengaluru field protocol](docs/field-validation.md)
+
+## Environmental impact
+
+VIHANG helps a student or field observer keep a reviewed record of what they saw, where and with how much search effort. A journal summarizes confirmed sightings. Timed surveys add counted individuals, habitat observations and a suggested follow-up. For example, repeating a 20-minute count at the same lake lets a class compare observed richness and the relative counts across visits. The report explains the limits of a single visit and keeps demo records separate from field observations.
+
+The dashboard and downloadable survey report cover richness, Shannon diversity, Simpson diversity (1 − D), Pielou evenness and Chao1 where the sampling data support them. These are monitoring and environmental education tools. The report connects them to biodiversity monitoring and climate education under UN targets 15.5 and 13.3. [Survey design](docs/architecture.md) · [UN goal 15](https://sdgs.un.org/goals/goal15) · [UN goal 13](https://sdgs.un.org/goals/goal13)
+
+## Architecture
+
+Next.js serves the landing and observatory. Blender supplies the animated bird model, and Three.js renders it on the landing. The observatory sends photos to a local FastAPI service for PyTorch inference. SQLite stores confirmed sightings and survey records. [Architecture and data flow](docs/architecture.md)
 
 ## Project files
 
@@ -59,6 +103,6 @@ Open [the VIHANG flight landing](http://127.0.0.1:3000) and select **Explore the
 
 Open [the habitat preview](http://127.0.0.1:3000/habitat) for the Blender woodland and optional 3D viewpoints. [Export instructions](docs/blender-blockout.md#browser-habitat-preview).
 
-The photo journal summarizes records using richness, Shannon, Simpson (1 − D) and Pielou evenness where defined. For a timed survey, enter reviewed counts of individual birds, a site, date, local start time and duration. Add visible habitat conditions and a follow-up action if available. The downloadable report includes those notes, the limits of a single visit and links to UN targets 15.5 and 13.3. The survey adds Chao1 for nonempty standardized counts and stays in the selected demo or field record type.
+For a timed survey, enter reviewed counts of individual birds, a site, date, local start time and duration. Add visible habitat conditions and a follow-up action if available, then download the report from the same dashboard.
 
 Override local paths with `VIHANG_MODEL`, `VIHANG_GATE` or `VIHANG_DB`. Use `VIHANG_API_ORIGIN` in the frontend to change the loopback API origin. The local service also provides [interactive API documentation](http://127.0.0.1:8765/docs).
