@@ -4,6 +4,12 @@ Intelligence for the wild.
 
 VIHANG is a bird identification and biodiversity monitoring project for BMSIT&M's BAIP508 Environmental Science course. It is designed for recording sightings around Bengaluru. The live observatory suggests up to three species from a single photo, shows a heatmap when available and saves the identification after you confirm it.
 
+## Try the demo
+
+1. Open the [Bird Observatory](http://127.0.0.1:3000/observatory) and upload a clear photo of one bird. The urban checkpoint covers 11 species, including House Crow, Rock Pigeon and House Sparrow.
+2. Review the suggestions and confirm the species before saving. The [Biodiversity overview](http://127.0.0.1:3000/observatory#journal) shows your saved species with reference information about their habitat, ecological role and conservation status.
+3. Open [Timed bird surveys](http://127.0.0.1:3000/observatory#surveys) to record counts from a visit and export the report. Use demo records for practice. [Local setup](#run-the-local-observatory)
+
 ## Screenshots
 
 | Interactive landing | Bird observatory |
@@ -14,7 +20,13 @@ VIHANG is a bird identification and biodiversity monitoring project for BMSIT&M'
 | --- | --- |
 | ![Left card stack explaining the photo identification process](docs/screenshots/identify.webp) | ![Right card stack explaining how confirmed bird counts become survey reports](docs/screenshots/biodiversity.webp) |
 
-![Saved House Crow profile and the timed bird survey form in the Biodiversity dashboard](docs/screenshots/species-profile.webp)
+### Biodiversity dashboard
+
+| Confirmed sightings and species profiles | Timed survey and downloadable report |
+| --- | --- |
+| ![Biodiversity overview with demo sighting totals and the House Crow profile](docs/screenshots/species-profile.webp) | ![Twenty-minute demo survey showing the birds counted and the downloadable report](docs/screenshots/timed-survey.webp) |
+
+The biodiversity screenshots use demo records from an example lake.
 
 The landing has three content screens. The two walkthroughs use scroll-driven depth, then open onto a clear sky with the flock still flying. Move a cursor through the sky to guide one bird while the others continue their routes. Reduced-motion and unsupported WebGL browsers get a still image and the same walkthrough content. [Flight assets and photo credits](docs/flight-landing.md) · [Observatory screenshot credit](docs/screenshots/credits.md)
 
@@ -36,6 +48,7 @@ Temperature scaling adjusts the live model’s confidence. A separate review thr
 
 - **Bengaluru is the field focus.** The 11-species run uses 1,019 reviewed photos, including separate international pigeon and sparrow supplements. The held-out Bengaluru photo check is a small public-photo test. An independently collected and annotated field set is still pending.
 - **Eleven species are available with the urban checkpoint.** House Crow, Rock Pigeon, House Sparrow, Black Kite and Rose-ringed Parakeet join Asian Green Bee-eater, Common Kingfisher, White-throated Kingfisher, Common Myna, Indian Peafowl and Indian Roller. Large-billed Crow has a manual record option. The academic comparison covers 25 candidate species with 1,842 reviewed photos. The academic target remains 2,500–5,000 usable, rights-checked photos.
+- **The live model scored 80.3% Top-1 (126/157)** on its contributor-grouped test. The small Bengaluru public-photo check covered four supported species. [Urban evaluation](docs/observatory-urban.md)
 - **The wider model is a research baseline.** Its best 80.0% was on the held-out academic split. The 90% goal remains a target. Wider confidence calibration and independent local validation are pending.
 
 [Pilot and regional coverage](docs/phase-b-pilot.md) · [25-species dataset and results](docs/academic-baseline.md) · [Bengaluru field protocol](docs/field-validation.md)
