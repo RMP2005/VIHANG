@@ -12,6 +12,8 @@ from collect_pilot import ACADEMIC_TAXA, HASH_DISTANCE, IDENTITY_KEYS
 from inspect_pilot import PHOTO_LICENSES
 from train_pilot import photographer_groups, write_json
 
+SHEET_CAPACITY = 49
+
 
 def inspect(manifest, protected):
     directories = manifest.parent
@@ -103,9 +105,9 @@ def main():
                             "independent_groups": groups_by_species[taxon],
                             "shortfall_to_100_candidates": max(0, 100 - len(rows))})
         if args.sheets:
-            for start in range(0, len(rows), 49):
-                destination = args.output / f"{taxon}-{start // 49 + 1:02d}.jpg"
-                sheet(args.manifest.parent, rows[start:start + 49], destination)
+            for start in range(0, len(rows), SHEET_CAPACITY):
+                destination = args.output / f"{taxon}-{start // SHEET_CAPACITY + 1:02d}.jpg"
+                sheet(args.manifest.parent, rows[start:start + SHEET_CAPACITY], destination)
     write_json(args.output / "audit.json", {
         "manifest_sha256": sha256(args.manifest.read_bytes()).hexdigest(),
         "protected_sha256": {str(path): sha256(path.read_bytes()).hexdigest() for path in args.protect},

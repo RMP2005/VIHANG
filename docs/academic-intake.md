@@ -4,7 +4,7 @@ On 10 Dec 2026, the India-wide iNaturalist intake saved **2,200 candidates for t
 
 The 2,200 technically eligible photos comprise 143 connected contributor groups. The largest group contains 48 photos. Per-species group counts overlap because contributors photograph multiple species. Thirteen classes had fewer than 100 candidates. Four had fewer than 30 and Northern Lapwing represented only two independent groups, which prevents an independent three-way split for that class. The cumulative shortfall across species below 100 is 611 candidates, before visual exclusions. The source includes 371 photos also present in the earlier pilot and kingfisher training intakes, so the totals must never be added together.
 
-Contact sheets were generated for all 25 species. A first spot inspection of Northern Lapwing, Forest Wagtail, Sarus Crane and Brown-headed Barbet found distant or obscured birds among the candidates. Full visual review, a training manifest and an independent Bengaluru field set remain pending. The 25-species target remains in effect.
+Contact sheets were generated for all 25 species. Screening reviewed all 2,200 previews and deferred 507, leaving 1,693. Five classes then fell below the operational minimum of 30 usable photos. The [grouped academic baseline](academic-baseline.md) records the additional Asia-wide iNaturalist screening and the Sarus Crane top-up from Wikimedia Commons. The independent Bengaluru field set remains pending.
 
 | Candidate species | Eligible previews | Independent groups |
 | --- | ---: | ---: |

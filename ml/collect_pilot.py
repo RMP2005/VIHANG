@@ -123,6 +123,16 @@ def candidate_photos(observations, taxon_id, observers, authors, excluded):
             break
 
 
+def difference_hash(image):
+    pixels = image.convert("L").resize((9, 8), Image.Resampling.LANCZOS).tobytes()
+    fingerprint = 0
+    for row in range(8):
+        for column in range(8):
+            index = 9 * row + column
+            fingerprint = (fingerprint << 1) | int(pixels[index] > pixels[index + 1])
+    return fingerprint
+
+
 def download(record, preview_cache):
     try:
         cached = preview_cache / record["file"] if preview_cache is not None else None
@@ -134,15 +144,10 @@ def download(record, preview_cache):
             if max(source.size) > 256 or min(source.size) < 96:
                 return None
             image = ImageOps.exif_transpose(source)
-            pixels = image.convert("L").resize((9, 8), Image.Resampling.LANCZOS).tobytes()
             dimensions = list(image.size)
+            fingerprint = difference_hash(image)
     except (OSError, ValueError):
         return None
-    fingerprint = 0
-    for row in range(8):
-        for column in range(8):
-            index = 9 * row + column
-            fingerprint = (fingerprint << 1) | int(pixels[index] > pixels[index + 1])
     return data, dimensions, sha256(data).hexdigest(), fingerprint
 
 

@@ -1,6 +1,6 @@
 # Decision log
 
-All entries dated 8 Dec 2026. These decisions describe the current implementation proposal and evidence.
+The initial decisions are dated 8 Dec 2026. The last two decisions were recorded on 10 Dec 2026.
 
 | Decision | Reason and verification |
 | --- | --- |
@@ -13,3 +13,5 @@ All entries dated 8 Dec 2026. These decisions describe the current implementatio
 | Keep sightings and survey evaluation separate. | Photo-derived max-per-frame counts are a conservative survey proxy. Opportune uploads cannot support Chao1 or a claim about site-wide abundance. Show input, effort and denominator with each ecological measure. |
 | Keep the three named Blender birds and make the hero a habitat mosaic with a water corridor and clearing. | All three names appear in the candidate dataset. Preserve species-specific movement and habitat cues and validate the images and animations during Phase D. |
 | Preserve the supplied `refrences/` directory name and keep originals local. | This retains existing paths while keeping student identifiers and internal review artifacts out of Git. |
+| Supplement selected sparse classes with Asian iNaturalist files and credited Wikimedia Commons Sarus Crane previews. | India-wide intake alone left five reviewed classes below the operational minimum. Track the region and source separately, protect all reserved evaluations, and keep the 25 taxa. Report this as an exploratory mixed-source baseline and reserve independently collected Bengaluru data for field validation. [Baseline evidence](academic-baseline.md) |
+| Keep the six-species ResNet in the local review interface while evaluating wider models separately. | The experimental threshold belongs to its checkpoint. The ConvNeXt pilot accepted two unsupported birds in the archived comparison and the YOLOv8 probe missed fifteen supported bird photos. Keep both alternatives measurable using their separate runs. [Model comparison](model-comparison.md), [detector probe](detector-probe.md) |
