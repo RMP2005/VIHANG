@@ -1,0 +1,111 @@
+[
+  {
+    "taxon_id": 8031, "common_name": "House Crow", "scientific_name": "Corvus splendens",
+    "range": "Native across much of South Asia, including India. Closely associated with towns and villages.",
+    "habitat": "Look around Bengaluru’s residential streets, markets and parks with mature trees.",
+    "role": "Scavenges food scraps and carrion, and also eats insects and other small animals.",
+    "identification_tip": "Look for the gray neck and upper breast of a House Crow. Bengaluru also has the usually all-dark Large-billed Crow, which you can record manually.",
+    "field_note": "Record whether the bird was feeding near open waste. Food waste can concentrate scavengers at a site.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/house-crow-corvus-splendens",
+    "ecology_url": "https://pir.sa.gov.au/__data/assets/pdf_file/0009/232020/HouseCrow.pdf"
+  },
+  {
+    "taxon_id": 8026, "common_name": "Large-billed Crow", "scientific_name": "Corvus macrorhynchos",
+    "range": "Found across parts of Asia, including India.",
+    "habitat": "Look around wooded neighborhoods, parks and habitat edges in Bengaluru.",
+    "role": "An opportunistic omnivore that takes invertebrates and other small prey and also scavenges.",
+    "field_note": "Note whether the bird was foraging in trees, on the ground or near food waste.",
+    "status": "Least Concern", "conservation_url": "https://stateofindiasbirds.in/species/2025/ka-labcro1/",
+    "ecology_url": "https://birdcount.in/wp-content/uploads/2025/06/Hyderabad-Bird-Atlas-Season1-Survey-Report-V3.6.pdf#page=139"
+  },
+  {
+    "taxon_id": 3017, "common_name": "Rock Pigeon", "scientific_name": "Columba livia",
+    "range": "Wild populations occur in parts of Eurasia and North Africa. Feral city populations occur worldwide.",
+    "habitat": "Look around Bengaluru’s building ledges, bridges, public squares and parks.",
+    "role": "Feeds mostly on seeds and grain and provides prey for urban raptors.",
+    "field_note": "Note whether birds gather around deliberate feeding. A feeding-site count describes that gathering.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/rock-dove-columba-livia",
+    "ecology_url": "https://www.allaboutbirds.org/guide/rock_pigeon/lifehistory"
+  },
+  {
+    "taxon_id": 13858, "common_name": "House Sparrow", "scientific_name": "Passer domesticus",
+    "range": "Native to much of Eurasia, including the Indian subcontinent, and introduced to other continents.",
+    "habitat": "Look around Bengaluru’s residential lanes and markets, especially near shrubs and buildings with small nesting gaps.",
+    "role": "Feeds chiefly on seeds and grain. Adults also take insects, especially when feeding chicks.",
+    "field_note": "Record shrubs, seed sources and accessible nesting gaps when comparing residential sites.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/house-sparrow-passer-domesticus",
+    "ecology_url": "https://www.allaboutbirds.org/guide/House_Sparrow/lifehistory/"
+  },
+  {
+    "taxon_id": 5268, "common_name": "Black Kite", "scientific_name": "Milvus migrans",
+    "range": "Occurs across much of Eurasia, including India, and parts of Africa and Australasia.",
+    "habitat": "Look above Bengaluru’s built-up areas and parks, and near tall trees used as perches.",
+    "role": "An urban raptor that scavenges carrion and discarded food and also takes live prey.",
+    "field_note": "Record whether the kite was soaring, hunting or scavenging. These observations describe how it used the site.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/black-kite-milvus-migrans",
+    "ecology_url": "https://www.tandfonline.com/doi/full/10.1080/00063657.2013.876972"
+  },
+  {
+    "taxon_id": 18911, "common_name": "Rose-ringed Parakeet", "scientific_name": "Psittacula krameri",
+    "range": "Native to parts of South Asia and Africa, with introduced populations elsewhere.",
+    "habitat": "Look in Bengaluru’s parks, gardens and campuses with mature, fruiting or seed-bearing trees.",
+    "role": "Eats seeds, buds and fruit and uses tree cavities for nesting.",
+    "field_note": "Record feeding trees and mature trees with cavities when comparing green spaces.",
+    "status": "Least Concern", "conservation_url": "https://stateofindiasbirds.in/species/2025/pas-rorpar/",
+    "ecology_url": "https://www.allaboutbirds.org/guide/Rose-ringed_Parakeet/lifehistory"
+  },
+  {
+    "taxon_id": 1204, "common_name": "Indian Peafowl", "scientific_name": "Pavo cristatus",
+    "range": "Native to the Indian subcontinent, with introduced populations elsewhere.",
+    "habitat": "Look at scrub and woodland edges near water on Bengaluru’s outskirts.",
+    "role": "Forages on the ground for seeds, fruit, insects and small animals.",
+    "field_note": "Note whether the sighting came from scrub, cultivated land or a wooded edge, and whether water was nearby.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/indian-peafowl-pavo-cristatus",
+    "ecology_url": "https://www.allaboutbirds.org/guide/Indian_Peafowl/lifehistory"
+  },
+  {
+    "taxon_id": 2229, "common_name": "Asian Green Bee-eater", "scientific_name": "Merops orientalis",
+    "range": "Resident across parts of South and Southeast Asia, including India.",
+    "habitat": "Look over open scrub, grassy ground and fields, where birds hunt from exposed perches.",
+    "role": "Catches flying insects, including bees, wasps and flies, as part of the open-country food web.",
+    "field_note": "Note exposed hunting perches and open ground. Describe the habitat before drawing any conclusions from repeated visits.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/asian-green-bee-eater-merops-orientalis",
+    "ecology_url": "https://www.gbpihed.gov.in/PDF/Publication/Diversity_of_Birds_in_Surya_Kunj_2016.pdf#page=36"
+  },
+  {
+    "taxon_id": 2599, "common_name": "Common Kingfisher", "scientific_name": "Alcedo atthis",
+    "range": "Widespread across Eurasia, including India, and parts of North Africa and Southeast Asia.",
+    "habitat": "Look beside Bengaluru’s lakes and quiet streams with small fish and low perches above water.",
+    "role": "Dives for small fish and takes aquatic invertebrates, linking aquatic prey to the bird food web.",
+    "field_note": "Note banks, perches and water conditions. Assess water quality with separate measurements.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/common-kingfisher-alcedo-atthis",
+    "ecology_url": "https://datazone.birdlife.org/species/factsheet/common-kingfisher-alcedo-atthis#ecology"
+  },
+  {
+    "taxon_id": 204519, "common_name": "White-throated Kingfisher", "scientific_name": "Halcyon smyrnensis",
+    "range": "Occurs across much of southern Asia, including India.",
+    "habitat": "Look near Bengaluru’s wetlands, gardens and open fields.",
+    "role": "Hunts insects and other small prey on land as well as fish and other prey near water.",
+    "field_note": "Record whether it hunted over water or on land. This species uses several kinds of habitat.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/white-throated-kingfisher-halcyon-smyrnensis",
+    "ecology_url": "https://animaldiversity.org/accounts/Halcyon_smyrnensis/"
+  },
+  {
+    "taxon_id": 204454, "common_name": "Common Myna", "scientific_name": "Acridotheres tristis",
+    "range": "Native to parts of South and Central Asia, including India, and introduced elsewhere.",
+    "habitat": "Look on the ground in Bengaluru’s gardens, campuses and built-up neighborhoods.",
+    "role": "Feeds on insects, fruit and other foods, linking animal prey and plant resources in the urban food web.",
+    "field_note": "Record ground cover and whether birds were feeding on insects, fruit or human food.",
+    "status": "Least Concern", "conservation_url": "https://datazone.birdlife.org/species/factsheet/common-myna-acridotheres-tristis",
+    "ecology_url": "https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri/wgbis_info/monthly_article/myna/myna.htm"
+  },
+  {
+    "taxon_id": 979665, "common_name": "Indian Roller", "scientific_name": "Coracias benghalensis",
+    "range": "Occurs from parts of western Asia across the Indian subcontinent.",
+    "habitat": "Look around open fields and lightly wooded farmland on Bengaluru’s outskirts.",
+    "role": "Drops from perches to catch ground insects such as beetles and grasshoppers.",
+    "field_note": "Note open feeding areas and nesting trees. Habitat conversion and pesticide exposure are conservation concerns in its wider range.",
+    "status": "Near Threatened", "conservation_url": "https://datazone.birdlife.org/species/factsheet/indian-roller-coracias-benghalensis",
+    "ecology_url": "https://zoosprint.org/index.php/zpj/article/view/6165"
+  }
+]

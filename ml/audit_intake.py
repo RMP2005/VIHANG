@@ -8,14 +8,14 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-from collect_pilot import ACADEMIC_TAXA, HASH_DISTANCE, IDENTITY_KEYS
+from collect_pilot import ACADEMIC_TAXA, COLLECTION_TAXA, HASH_DISTANCE, IDENTITY_KEYS
 from inspect_pilot import PHOTO_LICENSES
 from train_pilot import photographer_groups, write_json
 
 SHEET_CAPACITY = 49
 
 
-def inspect(manifest, protected):
+def inspect(manifest, protected, taxa=ACADEMIC_TAXA):
     directories = manifest.parent
     recorded = json.loads(manifest.read_text())["photos"]
     prior = [row for source in protected for row in json.loads(source.read_text())["photos"]]
@@ -27,7 +27,7 @@ def inspect(manifest, protected):
     for row in sorted(recorded, key=lambda item: item["photo_id"]):
         photo_id = row["photo_id"]
         problems = []
-        if row["taxon_id"] not in ACADEMIC_TAXA:
+        if row["taxon_id"] not in taxa:
             problems.append("outside_candidate_scope")
         if row["license_code"] not in PHOTO_LICENSES or not row["attribution"].strip():
             problems.append("missing_license_or_credit")
@@ -84,10 +84,13 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--protect", type=Path, action="append", required=True)
     parser.add_argument("--sheets", action="store_true")
+    parser.add_argument("--taxon-id", type=int, action="append", choices=COLLECTION_TAXA,
+                        help="Use this explicitly selected scope instead of the academic scope")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output directory")
-    recorded, accepted, flagged = inspect(args.manifest, args.protect)
+    taxa = ACADEMIC_TAXA if args.taxon_id is None else {taxon: COLLECTION_TAXA[taxon] for taxon in args.taxon_id}
+    recorded, accepted, flagged = inspect(args.manifest, args.protect, taxa)
     groups = photographer_groups(accepted)
     groups_by_species = Counter(taxon for group in groups
                                 for taxon in {row["taxon_id"] for row in group})
@@ -98,7 +101,7 @@ def main():
 
     args.output.mkdir(parents=True)
     per_species = []
-    for taxon, (name, _) in ACADEMIC_TAXA.items():
+    for taxon, (name, _) in taxa.items():
         rows = by_species[taxon]
         per_species.append({"taxon_id": taxon, "species": name,
                             "saved": original_counts[taxon], "passed_technical_checks": len(rows),

@@ -25,13 +25,22 @@ from pilot_model import prepare_image
 from predict_pilot import load_classifier
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = Path(os.environ.get("VIHANG_MODEL", ROOT / "runs/six-species-expansion-v1/head.pt"))
-GATE = Path(os.environ.get("VIHANG_GATE", ROOT / "runs/confidence-gate-v1/gate.json"))
+URBAN_RUN = ROOT / "runs/observatory-urban-v1"
+PILOT_MODEL = ROOT / "runs/six-species-expansion-v1/head.pt"
+PILOT_GATE = ROOT / "runs/confidence-gate-v1/gate.json"
+urban_installed = (URBAN_RUN / "head.pt").is_file() and (URBAN_RUN / "gate.json").is_file()
+use_urban = urban_installed and not (os.environ.get("VIHANG_MODEL") or os.environ.get("VIHANG_GATE"))
+MODEL = Path(os.environ.get("VIHANG_MODEL", URBAN_RUN / "head.pt" if use_urban else PILOT_MODEL))
+GATE = Path(os.environ.get("VIHANG_GATE", URBAN_RUN / "gate.json" if use_urban else PILOT_GATE))
 DATABASE = Path(os.environ.get("VIHANG_DB", ROOT / "backend/data/observations.sqlite"))
 LIMIT_BYTES = 8 * 1024**2
 LIMIT_PIXELS = 24_000_000
 app = FastAPI(title="VIHANG Observatory")
 EXPLANATION_LOCK = Lock()
+SPECIES_PROFILES = {
+    profile["taxon_id"]: profile
+    for profile in json.loads(Path(__file__).with_name("species_profiles.json").read_text())
+}
 
 
 class Observation(BaseModel):
@@ -101,8 +110,13 @@ def health():
 @app.get("/api/model")
 def model_info():
     _, classes, _ = runtime()
-    return {"classes": classes, "scope": "Six species, one visible bird per photo",
+    return {"classes": classes, "scope": f"{len(classes)} species, one visible bird per photo",
             "review_rule": "Experimental", "detector": False}
+
+
+@app.get("/api/species")
+def species_profiles():
+    return list(SPECIES_PROFILES.values())
 
 
 @app.post("/api/predictions")
@@ -141,8 +155,10 @@ def predict(file: UploadFile):
 
 @app.post("/api/observations")
 def save_observation(body: Observation):
-    _, classes, _ = runtime()
-    species = next((item for item in classes if item["taxon_id"] == body.taxon_id), None)
+    species = SPECIES_PROFILES.get(body.taxon_id)
+    if species is None:
+        _, classes, _ = runtime()
+        species = next((item for item in classes if item["taxon_id"] == body.taxon_id), None)
     if species is None:
         raise HTTPException(422, "Select a supported species.")
     request_id = str(body.request_id)
@@ -174,9 +190,17 @@ def observations(source: Literal["field", "demo"] = "field"):
 @app.get("/api/biodiversity")
 def biodiversity(source: Literal["field", "demo"] = "field"):
     with closing(database()) as connection:
-        rows = connection.execute("SELECT common_name FROM observations WHERE source = ?", (source,))
-        counts = Counter(row["common_name"] for row in rows)
-    return biodiversity_summary(source, counts)
+        rows = connection.execute("""
+            SELECT taxon_id, MIN(common_name) AS common_name, MIN(scientific_name) AS scientific_name,
+                COUNT(*) AS records
+            FROM observations WHERE source = ?
+            GROUP BY taxon_id
+            ORDER BY records DESC, common_name, taxon_id
+        """, (source,)).fetchall()
+    counts = Counter()
+    for row in rows:
+        counts[row["common_name"]] += row["records"]
+    return {**biodiversity_summary(source, counts), "species_counts": [dict(row) for row in rows]}
 
 
 def biodiversity_summary(source, counts, standardized=False):

@@ -12,7 +12,7 @@ export default function Home() {
         <Link href="/" className="brand-link" aria-label="VIHANG home"><Brand /></Link>
         <nav aria-label="Main navigation">
           <Link href="/observatory">Observatory</Link>
-          <Link href="/observatory#surveys">Biodiversity</Link>
+          <Link href="/observatory#journal">Biodiversity</Link>
         </nav>
       </header>
       <main className="landing-main">
@@ -26,7 +26,7 @@ export default function Home() {
           <div className="story-stack">
             <div className="story-card">
               <h2 id="identify-title">From photo to species</h2>
-              <p>Upload a bird photo. The six-species model suggests up to three matches. A heatmap shows which parts of the photo influenced its first choice.</p>
+              <p>Upload a bird photo. The model suggests up to three matches. A heatmap shows which parts of the photo influenced its first choice.</p>
               <Link href="/observatory">Try a bird photo</Link>
             </div>
             <p className="story-note">You choose the species to save. If the photo is unclear, leave it unconfirmed.</p>
@@ -36,8 +36,8 @@ export default function Home() {
           <div className="story-stack">
             <div className="story-card">
               <h2 id="record-title">From sightings to surveys</h2>
-              <p>Keep a journal of confirmed sightings. Add a timed survey to record how many birds you saw, where you looked and what the habitat was like.</p>
-              <Link href="/observatory#surveys">Explore biodiversity reports</Link>
+              <p>See where the birds you save live and what they do in the ecosystem. Use a timed survey to count the birds you see during a visit.</p>
+              <Link href="/observatory#journal">Explore biodiversity</Link>
             </div>
             <p className="story-note">Repeat surveys with similar effort to compare what you observe across visits.</p>
           </div>

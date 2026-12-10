@@ -14,6 +14,8 @@ VIHANG is a bird identification and biodiversity monitoring project for BMSIT&M'
 | --- | --- |
 | ![Left card stack explaining the photo identification process](docs/screenshots/identify.webp) | ![Right card stack explaining how confirmed bird counts become survey reports](docs/screenshots/biodiversity.webp) |
 
+![Saved House Crow profile and the timed bird survey form in the Biodiversity dashboard](docs/screenshots/species-profile.webp)
+
 The landing has three content screens. The two walkthroughs use scroll-driven depth, then open onto a clear sky with the flock still flying. Move a cursor through the sky to guide one bird while the others continue their routes. Reduced-motion and unsupported WebGL browsers get a still image and the same walkthrough content. [Flight assets and photo credits](docs/flight-landing.md) · [Observatory screenshot credit](docs/screenshots/credits.md)
 
 ## Models and why we used them
@@ -22,25 +24,25 @@ All four classifiers in the 25-species comparison started with ImageNet-pretrain
 
 | Model | Why it is in the project | Where it runs |
 | --- | --- | --- |
-| **ResNet-50** | Residual connections help train deep networks. The pretrained convolutional backbone provides a conventional transfer-learning baseline and supports the live Grad-CAM workflow. | Calibrated six-species browser demo and 25-species comparison |
+| **ResNet-50** | Residual connections help train deep networks. The pretrained convolutional backbone provides a conventional transfer-learning baseline and supports the live Grad-CAM workflow. | Calibrated 11-species Observatory and 25-species comparison |
 | **EfficientNet-B0** | A compact convolutional baseline tests whether a smaller model can provide comparable results. | 25-species comparison |
 | **ConvNeXt-Tiny** | A modern convolutional design tests whether an updated backbone can improve the same classification task. | 25-species comparison. Best held-out Top-1 at **80.0% (228/285)**, with **0.794** macro-F1 |
 | **ViT-B/16** | A Vision Transformer processes an image as patches. It provides an attention-based comparison with the convolutional models. | 25-species comparison |
 | **YOLOv8n** | The detector proposes boxes around birds so a classifier can evaluate individual crops. | Standalone localization experiment. Browser integration and annotated field detection metrics are pending |
 
-Temperature scaling adjusts the live model’s confidence. A separate review threshold flags weak suggestions for manual checking. Grad-CAM highlights image regions that influenced the leading result. The calibrated six-species run, the detector probe and the 25-species comparison have separate results. [Confidence and heatmaps](docs/confidence-gate.md) · [Detector probe](docs/detector-probe.md) · [Full comparison](docs/academic-baseline.md)
+Temperature scaling adjusts the live model’s confidence. A separate review threshold flags weak suggestions for manual checking. Grad-CAM highlights image regions that influenced the leading result. [Urban model evidence](docs/observatory-urban.md) · [Original six-species experiment](docs/confidence-gate.md) · [Detector probe](docs/detector-probe.md) · [25-species comparison](docs/academic-baseline.md)
 
 ## Dataset, scope and limitations
 
-- **Bengaluru is the field focus.** The live demo training data came from India-wide iNaturalist collections. The project also audited Karnataka coverage and ran a Bengaluru check on two public photos. An independently collected and annotated Bengaluru field set is still pending.
-- **Six species are available in the browser.** Asian Green Bee-eater, Common Kingfisher, White-throated Kingfisher, Common Myna, Indian Peafowl and Indian Roller. The academic comparison covers 25 candidate species with 1,842 reviewed photos from Indian and supplemental Asian sources. Contributor-grouped train, validation and test partitions keep recorded contributor groups in a single split. The working target is 2,500–5,000 usable, rights-checked photos.
+- **Bengaluru is the field focus.** The 11-species run uses 1,019 reviewed photos, including separate international pigeon and sparrow supplements. The held-out Bengaluru photo check is a small public-photo test. An independently collected and annotated field set is still pending.
+- **Eleven species are available with the urban checkpoint.** House Crow, Rock Pigeon, House Sparrow, Black Kite and Rose-ringed Parakeet join Asian Green Bee-eater, Common Kingfisher, White-throated Kingfisher, Common Myna, Indian Peafowl and Indian Roller. Large-billed Crow has a manual record option. The academic comparison covers 25 candidate species with 1,842 reviewed photos. The academic target remains 2,500–5,000 usable, rights-checked photos.
 - **The wider model is a research baseline.** Its best 80.0% was on the held-out academic split. The 90% goal remains a target. Wider confidence calibration and independent local validation are pending.
 
 [Pilot and regional coverage](docs/phase-b-pilot.md) · [25-species dataset and results](docs/academic-baseline.md) · [Bengaluru field protocol](docs/field-validation.md)
 
 ## Environmental impact
 
-VIHANG helps a student or field observer keep a reviewed record of what they saw, where and with how much search effort. A journal summarizes confirmed sightings. Timed surveys add counted individuals, habitat observations and a suggested follow-up. For example, repeating a 20-minute count at the same lake lets a class compare observed richness and the relative counts across visits. The report explains the limits of a single visit and keeps demo records separate from field observations.
+The Biodiversity dashboard shows which species you confirmed and how often you recorded them. Sourced reference profiles explain their range, suitable habitat around Bengaluru, ecological role and conservation status. Timed surveys add counts of individuals, habitat observations and a suggested follow-up. For example, repeating a 20-minute count at the same lake lets a class compare observed richness and the relative counts across visits. The report explains the limits of a single visit and keeps demo records separate from field observations.
 
 The dashboard and downloadable survey report cover richness, Shannon diversity, Simpson diversity (1 − D), Pielou evenness and Chao1 where the sampling data support them. These are monitoring and environmental education tools. The report connects them to biodiversity monitoring and climate education under UN targets 15.5 and 13.3. [Survey design](docs/architecture.md) · [UN goal 15](https://sdgs.un.org/goals/goal15) · [UN goal 13](https://sdgs.un.org/goals/goal13)
 
@@ -86,7 +88,7 @@ Open the [pilot notebook](notebooks/six_species_pilot.ipynb) with the project's 
 
 ## Run the local observatory
 
-The dashboard uses the six-species expanded ResNet checkpoint and its matching [experimental review rule](docs/confidence-gate.md). Provide both local artifacts or reproduce them using the linked run instructions. In two terminals, from the repository root, run:
+The dashboard loads the [11-species urban checkpoint and its matching review rule](docs/observatory-urban.md) when both are installed locally. It can also use the older [six-species checkpoint and review rule](docs/confidence-gate.md). The model’s species list reflects the checkpoint actually loaded. In two terminals, from the repository root, run:
 
 ```sh
 uv pip install --python .venv/bin/python -r backend/requirements.txt

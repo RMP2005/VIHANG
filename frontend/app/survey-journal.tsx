@@ -159,8 +159,8 @@ export function SurveyJournal({ source }: { source: Source }) {
 
   return (
     <section id="surveys" className="journal" aria-labelledby="survey-heading">
-      <h2 id="survey-heading">Bird surveys</h2>
-      <p>Count each bird once during a timed visit. Save a checklist to see what it tells you about that visit.</p>
+      <h2 id="survey-heading">Timed bird surveys</h2>
+      <p>Spend 20 minutes at a lake, for example, and count each bird you can confirm once. If you see two mynas and one kingfisher, enter those counts. Repeat at the same site with similar effort to compare visits.</p>
       <div className="workbench survey">
         <section aria-labelledby="survey-entry-heading">
           <h3 id="survey-entry-heading">New {source} survey</h3>

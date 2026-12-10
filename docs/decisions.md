@@ -1,6 +1,6 @@
 # Decision log
 
-The initial decisions are dated 8 Dec 2026. The last two decisions were recorded on 10 Dec 2026.
+The initial decisions are dated 8 Dec 2026. The latest decisions were recorded on 10 Dec 2026.
 
 | Decision | Reason and verification |
 | --- | --- |
@@ -15,3 +15,5 @@ The initial decisions are dated 8 Dec 2026. The last two decisions were recorded
 | Preserve the supplied `refrences/` directory name and keep originals local. | This retains existing paths while keeping student identifiers and internal review artifacts out of Git. |
 | Supplement selected sparse classes with Asian iNaturalist files and credited Wikimedia Commons Sarus Crane previews. | India-wide intake alone left five reviewed classes below the operational minimum. Track the region and source separately, protect all reserved evaluations, and keep the 25 taxa. Report this as an exploratory mixed-source baseline and reserve independently collected Bengaluru data for field validation. [Baseline evidence](academic-baseline.md) |
 | Keep the six-species ResNet in the local review interface while evaluating wider models separately. | The experimental threshold belongs to its checkpoint. The ConvNeXt pilot accepted two unsupported birds in the archived comparison and the YOLOv8 probe missed fifteen supported bird photos. Keep both alternatives measurable using their separate runs. [Model comparison](model-comparison.md), [detector probe](detector-probe.md) |
+| Use an 11-species urban ResNet for the Observatory when its checkpoint and review rule are installed. | Common Bengaluru species were missing from the live demo. A wider dedicated run adds five urban species and retains its own gate and test denominators. The six-species experiment remains available as a fallback and the 25-taxon academic comparison stays fixed. [Urban evaluation](observatory-urban.md) |
+| Show sourced species profiles beside reviewed sightings and keep timed surveys on the same dashboard. | A confirmed photo gives one sighting with ecological context. A timed count supplies recorded sampling effort and counts of individuals. Each serves a separate biodiversity question. [Urban dashboard](observatory-urban.md#biodiversity-in-the-application) |

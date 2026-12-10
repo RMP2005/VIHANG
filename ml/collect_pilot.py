@@ -50,6 +50,13 @@ ACADEMIC_TAXA = TAXA | EXTRA_TAXA | {
     199: ("White-breasted Waterhen", "Amaurornis phoenicurus"),
     13695: ("White Wagtail", "Motacilla alba"),
 }
+COLLECTION_TAXA = ACADEMIC_TAXA | {
+    8026: ("Large-billed Crow", "Corvus macrorhynchos"),
+    3017: ("Rock Pigeon", "Columba livia"),
+    13858: ("House Sparrow", "Passer domesticus"),
+    5268: ("Black Kite", "Milvus migrans"),
+    18911: ("Rose-ringed Parakeet", "Psittacula krameri"),
+}
 MAX_PAGES = 6
 MAX_METADATA_BYTES = 2 * 1024 * 1024
 HASH_DISTANCE = 3
@@ -57,10 +64,9 @@ MAX_PER_SPECIES_CONTRIBUTOR = 2
 IDENTITY_KEYS = ("photo_id", "observation_id", "observer_id", "author_key")
 
 
-def load_observations(taxon_id, before_id, place_id):
+def load_observations(taxon_id, before_id, place_id, include_descendants=False):
     filters = {
         "taxon_id": taxon_id,
-        "place_id": place_id,
         "quality_grade": "research",
         "photo_license": "cc0,cc-by",
         "photos": "true",
@@ -70,6 +76,10 @@ def load_observations(taxon_id, before_id, place_id):
         "order": "desc",
         "fields": "id,uri,observed_on,user.id,taxon.id,photos.id,photos.url,photos.license_code,photos.attribution",
     }
+    if place_id is not None:
+        filters["place_id"] = place_id
+    if include_descendants:
+        filters["fields"] += ",taxon.ancestor_ids"
     if before_id is not None:
         filters["id_below"] = before_id
     url = f"https://api.inaturalist.org/v2/observations?{urlencode(filters)}"
@@ -82,14 +92,16 @@ def load_observations(taxon_id, before_id, place_id):
     return json.loads(response)["results"]
 
 
-def candidate_photos(observations, taxon_id, observers, authors, excluded):
-    common_name, scientific_name = ACADEMIC_TAXA[taxon_id]
+def candidate_photos(observations, taxon_id, observers, authors, excluded, include_descendants=False):
+    common_name, scientific_name = COLLECTION_TAXA[taxon_id]
     pending_observers, pending_authors = observers.copy(), authors.copy()
     for observation in observations:
         observer_id = observation["user"]["id"]
         if observer_id in excluded["observer_id"] or observation["id"] in excluded["observation_id"]:
             continue
-        if observation["taxon"]["id"] != taxon_id or pending_observers[observer_id] >= MAX_PER_SPECIES_CONTRIBUTOR:
+        taxon = observation["taxon"]
+        matches = taxon["id"] == taxon_id or (include_descendants and taxon_id in (taxon.get("ancestor_ids") or ()))
+        if not matches or pending_observers[observer_id] >= MAX_PER_SPECIES_CONTRIBUTOR:
             continue
         for photo in observation["photos"]:
             license_code = photo.get("license_code")
@@ -106,6 +118,7 @@ def candidate_photos(observations, taxon_id, observers, authors, excluded):
             pending_authors[author_key] += 1
             yield {
                 "taxon_id": taxon_id,
+                **({"observed_taxon_id": taxon["id"]} if taxon["id"] != taxon_id else {}),
                 "common_name": common_name,
                 "scientific_name": scientific_name,
                 "observation_id": observation["id"],
@@ -151,7 +164,8 @@ def download(record, preview_cache):
     return data, dimensions, sha256(data).hexdigest(), fingerprint
 
 
-def collect(output, photos_per_species, preview_cache, taxa, previous, place_id, max_pages, allow_shortfall):
+def collect(output, photos_per_species, preview_cache, taxa, previous, place_id, max_pages, allow_shortfall,
+            include_descendants=False):
     records = []
     rejected = Counter()
     excluded = {key: {row[key] for row in previous} for key in IDENTITY_KEYS}
@@ -161,16 +175,16 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id,
     get_photo = partial(download, preview_cache=preview_cache)
     with ThreadPoolExecutor(max_workers=10) as workers:
         for taxon_id in taxa:
-            common_name, _ = ACADEMIC_TAXA[taxon_id]
+            common_name, _ = COLLECTION_TAXA[taxon_id]
             observers, authors = Counter(), Counter()
             before_id = None
             kept = 0
             for _ in range(max_pages):
-                observations = load_observations(taxon_id, before_id, place_id)
+                observations = load_observations(taxon_id, before_id, place_id, include_descendants)
                 if not observations:
                     break
                 before_id = observations[-1]["id"]
-                candidates = list(candidate_photos(observations, taxon_id, observers, authors, excluded))
+                candidates = list(candidate_photos(observations, taxon_id, observers, authors, excluded, include_descendants))
                 batch = candidates[:photos_per_species - kept + 16]
                 for record, result in zip(batch, workers.map(get_photo, batch)):
                     if result is None:
@@ -222,6 +236,7 @@ def collect(output, photos_per_species, preview_cache, taxa, previous, place_id,
         "purpose": "VIHANG transfer-learning photo intake",
         "excluded_prior_photos": len(previous),
         "target_per_species": photos_per_species,
+        **({"include_descendants": True} if include_descendants else {}),
         "rejected_downloaded_candidates": dict(rejected),
         "photos": records,
     }
@@ -234,11 +249,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--photos-per-species", type=int, default=56, choices=range(1, 201), metavar="1..200")
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--taxon-id", type=int, action="append", choices=ACADEMIC_TAXA, help="Collect only these taxa")
+    selection.add_argument("--taxon-id", type=int, action="append", choices=COLLECTION_TAXA, help="Collect only these taxa")
     selection.add_argument("--academic-scope", action="store_true", help="Collect all 25 proposed species")
-    parser.add_argument("--place-id", type=int, default=INDIA, help="iNaturalist place ID")
+    region = parser.add_mutually_exclusive_group()
+    region.add_argument("--place-id", type=int, default=INDIA, help="iNaturalist place ID")
+    region.add_argument("--worldwide", action="store_true", help="Allow observations from any iNaturalist place")
     parser.add_argument("--max-pages", type=int, default=MAX_PAGES, choices=range(1, 21), metavar="1..20")
     parser.add_argument("--allow-shortfall", action="store_true", help="Keep eligible photos when some taxa miss the target")
+    parser.add_argument("--include-descendants", action="store_true", help="Assign verified subspecies and forms to the selected parent species")
     parser.add_argument("--exclude-manifest", type=Path, action="append", default=[],
                         help="Exclude photo IDs, observation IDs, contributors and hashes from this earlier intake")
     parser.add_argument("--preview-cache", type=Path, help="Local directory for reusable small previews")
@@ -253,8 +271,9 @@ def main():
     with TemporaryDirectory(dir=args.output.parent) as temporary:
         collection = Path(temporary) / "photos"
         collection.mkdir()
-        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous, args.place_id,
-                args.max_pages, args.allow_shortfall)
+        collect(collection, args.photos_per_species, args.preview_cache, taxa, previous,
+                None if args.worldwide else args.place_id,
+                args.max_pages, args.allow_shortfall, args.include_descendants)
         collection.rename(args.output)
 
 
