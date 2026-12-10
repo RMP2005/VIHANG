@@ -55,7 +55,7 @@ npm ci
 npm run dev
 ```
 
-Open [the observatory](http://127.0.0.1:3000). Use one photo of a visible bird at a time. The dashboard returns three candidates and a Grad-CAM overlay when the model produces one. Save a sighting only after selecting and confirming the species. Demo and field records have separate views. SQLite stores the confirmed records under `backend/data/` by default. Uploads are processed in memory.
+Open [the VIHANG flight landing](http://127.0.0.1:3000) and select **Explore the model**, or open [the observatory directly](http://127.0.0.1:3000/observatory). Use one photo of a visible bird at a time. The dashboard returns three candidates and a Grad-CAM overlay when the model produces one. Save a sighting only after selecting and confirming the species. Demo and field records have separate views. SQLite stores the confirmed records under `backend/data/` by default. Uploads are processed in memory.
 
 Open [the habitat preview](http://127.0.0.1:3000/habitat) for the Blender woodland and optional 3D viewpoints. [Export instructions](docs/blender-blockout.md#browser-habitat-preview).
 

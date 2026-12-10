@@ -65,3 +65,29 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px
 .survey-impact ul { padding-left: 20px; }
 .impact-notes dt { font-weight: 600; }
 .impact-notes dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
+
+/* Shared VIHANG wordmark and fieldwork interface. */
+.brand-link { display: inline-flex; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: .39em; color: inherit; font: 720 1.3rem/1 "Helvetica Neue",Arial,sans-serif; font-size: inherit; white-space: nowrap; }
+.brand-link { font-size: 1.3rem; }
+.brand-name { letter-spacing: .11em; }
+.brand-wing { width: 1.67em; height: 1.67em; background: currentColor; mask: url("/flight/wing.png") center / contain no-repeat; }
+.brand-hindi { font-weight: 450; font-size: .72em; margin-left: .38em; }
+:root { --paper:#fff; --ivory:#f5f8f3; --ink:#15382b; --forest:#184330; --line:#bfcec2; --muted:#405c4d; }
+.workspace-header { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); }
+.workspace-header nav a { font-size: .91rem; font-weight: 650; text-decoration: none; }
+.workspace-header nav a:hover { text-decoration: underline; }
+.observatory .intro { margin-bottom: 25px; padding: 24px 0 23px; border-bottom: 1px solid var(--line); }
+.observatory .intro h1 { font-size: clamp(3.1rem,7.9vw,6rem); letter-spacing: -.072em; }
+.observatory .intro p { max-width: 62ch; margin-bottom: 0; }
+.observatory .workbench { border-radius: 6px; overflow: hidden; }
+.observatory .recognition-workbench .review { background: #f4f8f3; }
+.observatory .photo-label { background: #eaf2e9; color: #194432; border-color: #668575; border-radius: 4px; font-weight: 650; }
+.observatory .photo-label:hover { background: #e3eee3; }
+.observatory .stats { padding: 12px 0; }
+.observatory .journal { margin-top: 44px; }
+@media(max-width:440px){.workspace-header .brand-hindi { display:none; }}
+.observatory .file-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.observatory .file-input:focus-visible + .photo-label { outline: 3px solid #bd713e; outline-offset: 3px; }
+.observatory .file-input:disabled + .photo-label { cursor: wait; opacity: .75; }
+.observatory #identify { scroll-margin: 18px; }
