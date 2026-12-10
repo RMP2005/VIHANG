@@ -2,19 +2,17 @@
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { AnimationClip, AnimationMixer, Group, Quaternion, Vector3 } from "three";
+import { AnimationClip, AnimationMixer, Group, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-type Props = { paused: boolean; onReady: (ready: boolean) => void; onFailure: (failed: boolean) => void };
+type Props = { onReady: (ready: boolean) => void; onFailure: (failed: boolean) => void };
 
 const routes = [
-  { lane: -.34, reach: .115, height: .21, depth: 2, phase: -.36, speed: .57, size: .57 },
-  { lane: .34, reach: .115, height: -.10, depth: 1, phase: 2.93, speed: .47, size: .48 },
-  { lane: .31, reach: .54, height: .27, depth: -4, phase: 3.6, speed: .25, size: .22 },
-  { lane: .28, reach: .56, height: .31, depth: -6, phase: 3.81, speed: .25, size: .16 },
-  { lane: .35, reach: .54, height: .34, depth: -7, phase: 3.93, speed: .25, size: .13 },
-  { lane: -.10, reach: .64, height: .34, depth: -8, phase: .18, speed: .21, size: .13 },
-  { lane: -.08, reach: .62, height: .38, depth: -9, phase: .36, speed: .21, size: .11 },
+  { height: .29, depth: 1, offset: .12, duration: 10.5, heading: 1, scale: .54 },
+  { height: -.23, depth: 0, offset: .17, duration: 12.8, heading: -1, scale: .45 },
+  { height: .32, depth: -5, offset: .58, duration: 19, heading: -1, scale: .17 },
+  { height: .35, depth: -7, offset: .52, duration: 20, heading: -1, scale: .13 },
+  { height: .30, depth: -8, offset: .42, duration: 18, heading: 1, scale: .105 },
 ];
 
 class FlightBoundary extends Component<{ children: ReactNode; fallback: () => void }, { broken: boolean }> {
@@ -24,15 +22,22 @@ class FlightBoundary extends Component<{ children: ReactNode; fallback: () => vo
   render() { return this.state.broken ? null : this.props.children; }
 }
 
-function Flock({ paused, onReady }: Pick<Props, "paused" | "onReady">) {
+function Flock({ onReady }: Pick<Props, "onReady">) {
   const asset = useLoader(GLTFLoader, "/flight/bee-eater.glb");
   const viewport = useThree(state => state.viewport);
   const nodes = useRef<(Group | null)[]>([]);
   const pointer = useRef({x: 0, y: 0});
   const elapsed = useRef(0);
-  const [forward, direction, rotation] = useMemo(() => [new Vector3(0, 0, -1), new Vector3(), new Quaternion()] as const, []);
+  const target = useMemo(() => new Vector3(), []);
+  const wingbeat = useRef(0);
   const birds = useMemo(() => routes.map(() => {
     const object = asset.scene.clone(true);
+    object.traverse(child => {
+      if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
+        child.material = child.material.clone();
+        child.material.roughness = .84;
+      }
+    });
     return { object, mixer: new AnimationMixer(object) };
   }), [asset]);
 
@@ -40,6 +45,7 @@ function Flock({ paused, onReady }: Pick<Props, "paused" | "onReady">) {
     const tracks = asset.animations.flatMap(clip => clip.tracks);
     if (!tracks.length) throw new Error("The flight asset is missing its wingbeat animation.");
     const clip = new AnimationClip("Wingbeat", -1, tracks);
+    wingbeat.current = clip.duration;
     const active = birds.map(({mixer}, i) => {
       const action = mixer.clipAction(clip).play();
       action.time = i * .084 % clip.duration;
@@ -62,26 +68,33 @@ function Flock({ paused, onReady }: Pick<Props, "paused" | "onReady">) {
   }, []);
 
   useFrame((_, timeStep) => {
-    const delta = Math.min(timeStep, .05);
-    if (!paused) elapsed.current += delta;
+    elapsed.current += Math.min(timeStep, .05);
     const mobile = viewport.aspect < .9;
+    const now = elapsed.current;
     routes.forEach((route, i) => {
       const node = nodes.current[i];
       if (!node) return;
-      const phase = elapsed.current * route.speed + route.phase;
-      const x = route.lane + Math.sin(phase) * route.reach;
-      const y = (mobile ? route.height + .045 : route.height) + Math.cos(phase * 1.1) * .07;
-      const parallax = paused ? 0 : (i < 2 ? .34 : .085);
-      node.position.set(x * viewport.width + pointer.current.x * parallax,
-        y * viewport.height + pointer.current.y * parallax, route.depth + Math.sin(phase) * 4);
-      node.scale.setScalar(route.size * Math.min(1.35, viewport.height / 10) * (mobile ? .69 : 1));
-      direction.set(Math.cos(phase) * route.reach * viewport.width, -Math.sin(phase * 1.1) * .22 * viewport.height,
-        Math.cos(phase) * 4 + .4).normalize();
-      rotation.setFromUnitVectors(forward, direction);
-      node.quaternion.copy(rotation);
-      node.rotateZ(Math.sin(phase) * .29 + pointer.current.x * parallax);
-      const glide = Math.sin(elapsed.current * 1.3 + i * .9) > .59;
-      if (!paused) birds[i].mixer.update(delta * (glide ? .35 : 2.13 + i * .045));
+      const progress = (now / route.duration + route.offset) % 1;
+      const arc = progress * Math.PI;
+      const lateral = (progress * 1.55 - .775) * route.heading;
+      const altitude = route.height + Math.sin(arc) * .075 + Math.sin(arc * 3 + i) * .022;
+      const depth = route.depth + Math.cos(arc + i * .65) * 1.4;
+      const parallax = i < 2 ? .18 : .065;
+      const x = lateral * viewport.width + pointer.current.x * parallax;
+      const y = (altitude + (mobile ? .025 : 0)) * viewport.height + pointer.current.y * parallax;
+      node.position.set(x, y, depth);
+      node.scale.setScalar(route.scale * Math.min(1.27, viewport.height / 10) * (mobile ? .64 : 1)
+        * (1 + Math.cos(arc+i*.65)*.1));
+      target.set(x - route.heading * 1.55 * viewport.width,
+        y - (Math.cos(arc) * .075 + 3 * Math.cos(arc * 3 + i) * .022) * Math.PI * viewport.height,
+        depth + Math.sin(arc+i*.65)*.88);
+      node.lookAt(target);
+      node.rotateZ(route.heading * Math.sin(arc * 2 + i) * .24);
+      const strokes = i < 2 ? 4 : 3;
+      const flappingTime = strokes / 4.8;
+      const beat = (now + i * .47) % (flappingTime + .42 + i * .11);
+      const clip = wingbeat.current;
+      if (clip) birds[i].mixer.setTime(beat < flappingTime ? (beat * 4.8 % 1) * clip : 0);
     });
   });
 
@@ -92,13 +105,13 @@ export default function FlightScene(props: Props) {
   return (
     <FlightBoundary fallback={() => props.onFailure(true)}>
       <Canvas orthographic camera={{ position: [0, 0, 25], near: .1, far: 90, zoom: 72 }}
-        dpr={[1, 1.5]} frameloop={props.paused ? "never" : "always"}
+        dpr={[1, 1.5]} frameloop="always"
         gl={{alpha: true, powerPreference: "low-power"}} onCreated={({gl}) => {
           gl.domElement.addEventListener("webglcontextlost", () => props.onFailure(true), {once: true});
         }}>
-        <hemisphereLight args={["#edf6ff", "#948b67", 2]} />
-        <directionalLight color="#fff3d9" position={[2, 7, 6]} intensity={1.5} />
-        <Suspense fallback={null}><Flock paused={props.paused} onReady={props.onReady} /></Suspense>
+        <hemisphereLight args={["#edf6ff", "#acaa8f", 1.65]} />
+        <directionalLight color="#fff4e2" position={[-4, 7, 6]} intensity={1.35} />
+        <Suspense fallback={null}><Flock onReady={props.onReady} /></Suspense>
       </Canvas>
     </FlightBoundary>
   );

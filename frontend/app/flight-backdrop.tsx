@@ -9,7 +9,6 @@ export function FlightBackdrop() {
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (location.hash === "#journal" || location.hash === "#surveys") {
@@ -35,16 +34,16 @@ export function FlightBackdrop() {
   return (
     <>
       <div className="flight-backdrop" data-active={enabled && ready && !failed} aria-hidden="true">
-        <div className="flight-still" />
+        <div className="flight-still">
+          <img src="/flight/real-bee-eater.webp" alt="" width="1800" height="1200" />
+        </div>
         {enabled && !failed && <>
           <div className="flight-sky" />
           <div className="flight-canvas">
-            <FlightScene onReady={setReady} onFailure={setFailed} paused={paused} />
+            <FlightScene onReady={setReady} onFailure={setFailed} />
           </div>
         </>}
       </div>
-      {enabled && ready && !failed && <button type="button" className="flight-toggle"
-        onClick={() => setPaused(value => !value)}>{paused ? "Play flight" : "Pause flight"}</button>}
     </>
   );
 }

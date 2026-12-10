@@ -8,17 +8,19 @@
 .landing-main p { max-width: 34ch; margin: 0 0 25px; color: #244637; font-size: clamp(.99rem,1.4vw,1.22rem); line-height: 1.55; }
 .explore-model { pointer-events: auto; display: inline-flex; align-items: center; gap: 23px; background: #123e2e; border: 1px solid #255844; color: #fff; padding: 13px 21px; border-radius: 3px; font-size: 1rem; font-weight: 650; text-decoration: none; }
 .explore-model:hover { background: #205440; }
-.landing-footer { color: #fff; background: linear-gradient(0deg,#143629b8,#14362900); padding: 22px clamp(20px,5vw,82px) 16px; min-height: 82px; display: flex; align-items: end; gap: 10px 20px; flex-wrap: wrap; justify-content: space-between; position: relative; font-size: .83rem; pointer-events: none; }
+.landing-footer { color: #fff; background: linear-gradient(0deg,#143629b8,#14362900); padding: 22px clamp(20px,5vw,82px) 16px; min-height: 82px; display: flex; align-items: end; justify-content: flex-end; position: relative; font-size: .83rem; pointer-events: none; }
 .landing-footer a { pointer-events: auto; }
-.landing-footer i { margin-inline-start: .45rem; }
 .flight-backdrop, .flight-still, .flight-sky, .flight-canvas { position: absolute; inset: 0; }
 .flight-backdrop { z-index: -1; }
 .flight-still, .flight-sky { background: center / cover no-repeat; }
-.flight-still { background-image: url("/flight/still.webp"); }
+.flight-still { background-image: url("/flight/sky.webp"); transition: opacity .4s ease-out; }
+.flight-still img { position:absolute; width:clamp(240px,34vw,535px); height:auto; left:clamp(-140px,-5vw,-38px); top:7%; clip-path:polygon(30% 44.4%,36.9% 43.2%,40% 41.8%,45.2% 40.4%,41% 38.3%,40.2% 34.5%,41% 29%,42% 27.5%,43% 27.7%,46.3% 24.2%,47% 24.6%,47.8% 27%,60.5% 41.7%,63.2% 44.3%,77.5% 45.3%,78.8% 47.8%,92% 50.4%,92% 51.5%,78% 49.7%,78.3% 51.7%,62.7% 50.6%,60.5% 54.8%,57.8% 60%,54.9% 65.5%,51.5% 70.6%,49.9% 73.8%,48.7% 74%,45.4% 68.8%,42.5% 64.8%,41% 57.4%,41.4% 50.5%,36.5% 45.4%); }
 .flight-sky { background-image: url("/flight/sky.webp"); }
+.flight-sky::after { content:""; position:absolute; inset:0 0 38%; background: url("/flight/sky.webp") 48% top / max(120%, 1050px) auto no-repeat; mask-image:linear-gradient(#000,transparent 94%); opacity:.42; animation:cloud-drift 46s ease-in-out alternate infinite; }
+@keyframes cloud-drift { from { background-position-x: 45%; } to { background-position-x: 58%; } }
 .flight-sky, .flight-canvas { opacity: 0; transition: opacity .65s ease-out; }
 .flight-backdrop[data-active="true"] .flight-sky, .flight-backdrop[data-active="true"] .flight-canvas { opacity: 1; }
-.flight-toggle { position: absolute; z-index: 3; right: clamp(20px,5vw,82px); bottom: 66px; background: #f7faf4e8; color: #15382b; border-color: #24493665; padding: 8px 12px; font-size: .8rem; }
+.flight-backdrop[data-active="true"] .flight-still { opacity: 0; }
 .landing-intro { z-index: 8; position: absolute; inset: 0; background: #f7faf4; color: #15382b; display: grid; place-items: center; pointer-events: none; animation: wordmark-release 1.25s ease-out forwards; }
 .landing-intro .brand { font-size: clamp(2rem,8vw,6rem); }
 @keyframes wordmark-release { 0%,38% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
@@ -32,10 +34,10 @@
   .landing-main h1 { font-size: clamp(3.25rem,10.9vw,5.5rem); margin-bottom: 19px; }
   .landing-main p { max-width: 29ch; margin-bottom: 20px; }
   .landing-footer { row-gap: 6px; min-height: 85px; }
-  .landing-footer i { display: block; margin: 0; }
-  .flight-toggle { right: 16px; bottom: 94px; }
+  .flight-still img { left:-38px; top:7%; }
 }
 @media(prefers-reduced-motion:reduce) {
   .landing-intro { display: none; }
-  .flight-sky, .flight-canvas { transition: none; }
+  .flight-sky, .flight-canvas, .flight-still { transition: none; }
+  .flight-sky::after { animation: none; }
 }

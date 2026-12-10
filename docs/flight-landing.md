@@ -2,9 +2,12 @@
 
 The home page opens with the original VIHANG wing mark and wordmark, then reveals Asian Green Bee-eaters in flight above a Western Ghats-inspired skyline. The central **Explore the model** link opens the observatory. The woodland scene is available from the landing footer as a separate habitat illustration. Prior journal and survey links continue to resolve.
 
-The foreground birds use an original Blender mesh and wing rig. The Blender export includes independent shoulder and wrist tracks for both wings. React Three Fiber and Three.js play those tracks together and move the flock through staggered flight paths. Pointer movement changes depth-weighted parallax, and the user can pause or resume flight. The proportions and colors are species-inspired digital illustrations. [Species reference](https://tfrienglish.icfre.gov.in/bulletin_board/bulletin176.pdf#page=17).
+The foreground birds use a Blender mesh and wing rig modeled against photographs of Asian Green Bee-eaters in flight and taking off. The export includes independent shoulder and wrist tracks for both wings. The flight photograph is projected onto the continuous body mesh and cambered wings, supplying the visible feather detail. The takeoff photograph is packed in the local editable Blender file as reference only. React Three Fiber and Three.js play staggered paths with wingbeat bursts, glides, banking and pointer parallax.
 
-OpenAI ImageGen produced the sky and still images. The first prompt requested a wide pale sky with misted Western Ghats ridges and Asian Green Bee-eaters at the outer edges. The second removed the two birds and distant flock while preserving the same sky and framing. Neither image is field evidence or part of the training data. The photographic still loads first and remains visible when reduced motion is requested or WebGL is unavailable. The original wing mark, Blender glTF and two WebP backgrounds are committed project assets.
+OpenAI ImageGen produced the sky plate. A slow masked cloud layer drifts above the fixed ridgeline in the animated view. The still uses a masked real photograph against the same sky and remains visible when reduced motion is requested or WebGL is unavailable. The sky and web assets are separate from the classroom training data and field observations.
+
+- Hari K Patibanda, *A Green Bee-Eater in Flight*. Converted to WebP, masked for the still and projected onto the Blender wing mesh. [Source photograph](https://commons.wikimedia.org/wiki/File:A_Green_Bee-Eater_in_Flight_(51635792452).jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Dhruvaraj S, *Green Bee-eater, Merops orientalis takeoff*. Used as a local Blender pose reference. [Source photograph](https://commons.wikimedia.org/wiki/File:Green_Bee-eater,_Merops_orientalis_takeoff.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
 
 To regenerate the animated GLB in the project on macOS:
 

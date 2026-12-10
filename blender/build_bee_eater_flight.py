@@ -18,19 +18,6 @@ def pigment(name, rgb):
     return value
 
 
-def ball(name, origin, scale, material, parent):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=12)
-    obj = bpy.context.object
-    obj.name = name
-    obj.parent = parent
-    obj.location = origin
-    obj.scale = scale
-    obj.data.materials.append(material)
-    for face in obj.data.polygons:
-        face.use_smooth = True
-    return obj
-
-
 def pivot(name, position, parent=None):
     obj = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(obj)
@@ -85,7 +72,7 @@ def bill(parent, ink):
     obj.data.materials.append(ink)
 
 
-def plumage(parent, pigments):
+def plumage(parent, photograph):
     rings = [(-.65,-.006,.049,.058),(-.54,.005,.106,.104),(-.36,.008,.154,.16),
              (-.12,.005,.182,.181),(.10,.014,.183,.174),(.25,.029,.151,.146),
              (.39,.070,.151,.147),(.51,.104,.166,.156),(.62,.116,.152,.133),
@@ -102,17 +89,22 @@ def plumage(parent, pigments):
     faces.extend([tuple(range(sectors-1,-1,-1)),tuple(range(len(vertices)-sectors,len(vertices)))])
     mesh=bpy.data.meshes.new("Continuous feathered silhouette")
     mesh.from_pydata(vertices,[],faces)
+    # Side-view landmarks follow the tail base, torso, forehead and bill root.
+    profile = [(1111,546,570),(1074,536,582),(1018,530,589),(958,524,596),
+               (899,517,604),(845,507,602),(801,499,599),(751,500,590),
+               (711,512,572),(680,524,553),(662,531,542)]
+    uv = mesh.uv_layers.new(name="Photographic plumage")
+    for loop in mesh.loops:
+        ring, sector = divmod(loop.vertex_index, sectors)
+        x, top, bottom = profile[ring]
+        vertical = (1-sin(sector*2*pi/sectors))/2
+        uv.data[loop.index].uv = (x/1800, 1-(top+(bottom-top)*vertical)/1200)
     obj=bpy.data.objects.new("Continuous feathered silhouette",mesh)
     bpy.context.collection.objects.link(obj)
     obj.parent=parent
-    for pigment in pigments:
-        mesh.materials.append(pigment)
-    for r in range(len(rings)-1):
-        for i in range(sectors):
-            upper = sin((i+.5)*2*pi/sectors) > .3
-            face=mesh.polygons[r*sectors+i]
-            face.material_index = (3 if r >= 6 else 0) if upper else (2 if r >= 5 else 1)
-            face.use_smooth=True
+    mesh.materials.append(photograph)
+    for face in mesh.polygons:
+        face.use_smooth=True
     bpy.context.view_layer.objects.active=obj
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -120,40 +112,74 @@ def plumage(parent, pigments):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def photo_plumage():
+    feather_image = bpy.data.images.load(str(ROOT / "frontend/public/flight/real-bee-eater.webp"))
+    feather_image.pack()
+    material = pigment("Flight photograph · Hari K Patibanda · CC BY 2.0", (.4, .24, .08))
+    texture = material.node_tree.nodes.new("ShaderNodeTexImage")
+    texture.image = feather_image
+    shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    return material
+
+
+def wing_surface(parent, side, stations, material):
+    """Make a smoothly cambered wing panel with a photo projection of its feather fan."""
+    points, coordinates, faces = [], [], []
+    for span, front, rear, leading_uv, trailing_uv in stations:
+        for column in range(7):
+            t = column / 6
+            points.append((side * span, front + (rear-front)*t, .041*sin(t*pi) - span*.09))
+            x = leading_uv[0] + (trailing_uv[0]-leading_uv[0])*t
+            y = leading_uv[1] + (trailing_uv[1]-leading_uv[1])*t
+            coordinates.append((x/1800,1-y/1200))
+    for row in range(len(stations)-1):
+        for col in range(6):
+            i = row*7+col
+            face = (i,i+7,i+8,i+1)
+            faces.append(face if side > 0 else face[::-1])
+    mesh = bpy.data.meshes.new("Cambered feather fan")
+    mesh.from_pydata(points, [], faces)
+    uv = mesh.uv_layers.new(name="Flight photograph")
+    for loop in mesh.loops:
+        uv.data[loop.index].uv = coordinates[loop.vertex_index]
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    mesh.materials.append(material)
+    obj = bpy.data.objects.new("Cambered feather fan", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.parent = parent
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = pivot("Asian Green Bee-eater", (0,0,0))
     green = pigment("Leaf green upperparts", (.18,.32,.029))
     olive = pigment("Olive flight coverts",(.12,.255,.045))
-    lime = pigment("Yellow green body",(.29,.47,.048))
-    teal = pigment("Turquoise throat",(.025,.32,.25))
-    crown = pigment("Ochre green crown",(.37,.31,.055))
     ink = pigment("Dark plumage",(.023,.028,.016))
-    ochre = pigment("Ochre primaries",(.56,.34,.105))
-    iris = pigment("Warm iris",(.38,.10,.021))
-    plumage(root, [green, lime, teal, crown])
+    feathering = photo_plumage()
+    plumage(root, feathering)
     bill(root,ink)
-    for side in (-1,1):
-        ball("Dark eye stripe", (side*.143,.586,.119), (.023,.154,.026), ink, root)
-        ball("Eye", (side*.156,.587,.138), (.012,.025,.024), ink, root)
-        ball("Iris", (side*.165,.596,.138), (.006,.009,.011), iris, root)
     for i in range(-3,4):
-        vane("Tail feather", (i*.022,-.42,.02), (i*.061,-1.03 + abs(i)*.063,-.049), .044, [olive,ink],root)
+        vane("Tail feather", (i*.022,-.42,.02), (i*.061,-1.03 + abs(i)*.063,-.049), .044, [green,olive],root)
     for side in (-1,1):
         vane("Central tail streamer", (side*.025,-.58,.035),(side*.058,-1.50,-.08),.012,[olive,ink],root)
         shoulder=pivot("Left shoulder" if side < 0 else "Right shoulder",(side*.127,.035,.055),root)
-        wrist=pivot("Left wrist" if side < 0 else "Right wrist",(side*.64,.041,-.022),shoulder)
-        ball("Feathered wing root", (side*.28,-.06,0), (.381,.235,.061), green, shoulder)
-        for i in range(9):
-            vane("Secondary feather", (side*(.08+i*.068),.039,-.01),
-                 (side*(.16+i*.075),-.47+i*.013,-.07), .056, [ochre,ink], shoulder)
-            vane("Secondary covert", (side*(.06+i*.070),.15,.021),
-                 (side*(.17+i*.07),-.24+i*.012,.008), .056, [olive,green], shoulder)
-        for i in range(10):
-            vane("Primary feather", (side*(i*.021-.025),.065-i*.023,0),
-                 (side*(.98-i*.039),.035-i*.055,-.103), .053-i*.0012, [ochre,ink], wrist)
-        for frame, lift, sweep, flex in [(1,.12,0,.04),(4,.88,-.12,-.31),(7,.10,-.24,-.18),
-                                         (10,-.69,.07,.25),(13,-.24,.12,.14),(16,.12,0,.04)]:
+        wrist=pivot("Left wrist" if side < 0 else "Right wrist",(side*.56,0,-.048),shoulder)
+        wing_surface(shoulder, side, [
+            (0,.244,-.215,(855,563),(1000,570)),
+            (.25,.230,-.42,(781,612),(1054,617)),
+            (.44,.131,-.51,(782,664),(1054,680)),
+            (.59,.067,-.535,(792,702),(1031,731)),
+        ], feathering)
+        wing_surface(wrist, side, [
+            (-.022,.090,-.527,(791,700),(1033,728)),
+            (.23,-.012,-.56,(824,766),(993,788)),
+            (.46,-.155,-.54,(858,829),(945,836)),
+            (.632,-.318,-.355,(884,861),(904,864)),
+        ], feathering)
+        for frame, lift, sweep, flex in [(1,.07,-.08,.03),(4,.92,-.28,-.29),(7,.10,-.14,-.12),
+                                         (10,-.67,.13,.18),(13,-.33,-.015,.17),(16,.07,-.08,.03)]:
             shoulder.rotation_euler=(0,-side*lift,side*sweep)
             shoulder.keyframe_insert(data_path="rotation_euler",frame=frame)
             wrist.rotation_euler=(0,-side*flex,side*sweep*.42)
@@ -163,11 +189,29 @@ def main():
     scene.frame_end=16
     scene.render.fps=30
     scene.frame_set(1)
+    reference_collection = bpy.data.collections.new("Wildlife photographs · modeling reference")
+    scene.collection.children.link(reference_collection)
+    reference_path = ROOT / "assets/source/bee-eater/takeoff.jpg"
+    if reference_path.is_file():
+        reference = bpy.data.images.load(str(reference_path))
+        reference.pack()
+        guide = bpy.data.objects.new("Takeoff reference · Dhruvaraj S · CC BY 2.0", None)
+        guide.empty_display_type = "IMAGE"
+        guide.data = reference
+        guide.empty_display_size = 4
+        guide.location = (3,0,0)
+        guide.hide_render = True
+        reference_collection.objects.link(guide)
     out=ROOT/"blender/renders"
     out.mkdir(exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/"bee-eater-flight.blend"))
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in scene.objects:
+        if obj not in reference_collection.objects[:]:
+            obj.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(ROOT/"frontend/public/flight/bee-eater.glb"),export_format="GLB",
-                              export_animation_mode="SCENE",export_animations=True,export_texcoords=False)
+                              use_selection=True, export_animation_mode="SCENE", export_animations=True,
+                              export_image_format="WEBP", export_texcoords=True)
 
 
 if __name__=="__main__":

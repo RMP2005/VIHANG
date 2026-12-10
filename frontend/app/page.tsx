@@ -21,7 +21,6 @@ export default function Home() {
         <Link href="/observatory" className="explore-model">Explore the model <span aria-hidden="true">↗</span></Link>
       </main>
       <footer className="landing-footer">
-        <span>Asian Green Bee-eater <i lang="la">Merops orientalis</i></span>
         <Link href="/habitat">Explore the woodland habitat</Link>
       </footer>
     </div>
