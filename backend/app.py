@@ -51,6 +51,8 @@ class Survey(BaseModel):
     start_time: time
     duration_minutes: int = Field(ge=1, le=1440)
     standardized_complete: Literal[True]
+    habitat_notes: str = Field(default="", max_length=500)
+    follow_up: str = Field(default="", max_length=500)
     counts: dict[Annotated[str, Field(min_length=1, max_length=100)],
                  Annotated[int, Field(strict=True, ge=1, le=1_000_000)]] = Field(max_length=200)
 
@@ -206,7 +208,11 @@ def biodiversity_summary(source, counts, standardized=False):
 @app.post("/api/surveys")
 def save_survey(body: Survey):
     request_id = str(body.request_id)
-    survey = body.model_dump(mode="json")
+    survey = body.model_dump(mode="json", exclude={"habitat_notes", "follow_up"})
+    for key in ("habitat_notes", "follow_up"):
+        note = getattr(body, key).strip()
+        if note:
+            survey[key] = note
     survey["site"] = body.site.strip()
     counts = {name.strip(): count for name, count in body.counts.items()}
     if (not survey["site"] or "" in counts

@@ -27,13 +27,13 @@ p { margin: 0 0 10px; color: var(--muted); }
 small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
 .file-input { max-width: 100%; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { padding: 9px 15px; border: 1px solid var(--forest); border-radius: 3px; background: var(--forest); color: white; cursor: pointer; }
 button.secondary { color: var(--forest); background: transparent; }
 button:disabled { color: #516455; border-color: #bdc7b3; background: #e5eade; cursor: default; }
 :focus-visible { outline: 3px solid #bd713e; outline-offset: 3px; }
 label { display: block; font-size: .92rem; }
-select, input:not([type="checkbox"]):not([type="file"]) { display: block; max-width: 100%; width: 100%; margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 3px; background: white; color: var(--ink); padding: 7px; min-height: 40px; }
+select, textarea, input:not([type="checkbox"]):not([type="file"]) { display: block; max-width: 100%; width: 100%; margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 3px; background: white; color: var(--ink); padding: 7px; min-height: 40px; }
 .details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .check { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 12px; }
 .candidates, .sightings { padding: 0; margin: 12px 0 17px; list-style: none; }
@@ -60,3 +60,8 @@ header nav { display: flex; gap: 16px; }
 .survey .note { margin-top: 8px; }
 .survey-history { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
 .survey-history button { text-align: left; overflow-wrap: anywhere; }
+.survey .survey-impact { padding: 12px 0 16px; }
+.survey-impact h4 { margin: 0 0 6px; }
+.survey-impact ul { padding-left: 20px; }
+.impact-notes dt { font-weight: 600; }
+.impact-notes dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }

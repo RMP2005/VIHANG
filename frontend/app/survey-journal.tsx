@@ -12,6 +12,8 @@ type Survey = {
   start_time: string;
   duration_minutes: number;
   counts: Record<string, number>;
+  habitat_notes?: string;
+  follow_up?: string;
 };
 type SurveyReport = {
   survey: Survey;
@@ -38,6 +40,19 @@ function measured(value: number | null) {
   return value === null ? "—" : Number.isInteger(value) ? String(value) : value.toFixed(3);
 }
 
+const impactEvidence = "This checklist documents which birds were recorded during one visit. Compare repeat visits with similar effort and conditions to assess change. Habitat recovery and climate effects require separate evidence.";
+const targets = [
+  { id: "15.5", link: "https://sdgs.un.org/goals/goal15#targets_and_indicators", purpose: "Use repeat checklists to monitor local biodiversity and guide habitat follow-up." },
+  { id: "13.3", link: "https://sdgs.un.org/goals/goal13#targets_and_indicators", purpose: "Use survey records to teach how season and weather can affect which birds are seen." },
+];
+
+function impactContext(survey: SurveyReport) {
+  if (survey.survey.source === "demo") return "Demo checklist for practice. Use reviewed field surveys for site evidence.";
+  const { richness, confirmed_records } = survey.summary;
+  if (!confirmed_records) return "The observer confirmed zero birds during this visit. Repeat the visit before interpreting local absence.";
+  return `The observer counted ${confirmed_records} ${confirmed_records === 1 ? "bird" : "birds"} across ${richness} species in ${survey.survey.duration_minutes} minutes.`;
+}
+
 function exportReport(report: SurveyReport) {
   const { survey, summary } = report;
   const documentText = [
@@ -54,6 +69,12 @@ function exportReport(report: SurveyReport) {
     ...metrics.map(([metric, label]) => `${label}: ${measured(summary[metric])}`),
     "",
     "This report describes a single survey. Chao1 estimates richness from singletons and doubletons. A dash marks a metric that is undefined for these counts.",
+    "",
+    "Environmental impact and follow-up",
+    impactContext(report), impactEvidence,
+    `Habitat observations: ${survey.habitat_notes || "None recorded"}`,
+    `Suggested follow-up: ${survey.follow_up || "None recorded"}`,
+    ...targets.map(target => `SDG ${target.id} — ${target.purpose} ${target.link}`),
   ].join("\n");
   const url = URL.createObjectURL(new Blob([documentText], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
@@ -104,6 +125,7 @@ export function SurveyJournal({ source }: { source: Source }) {
           request_id: key, source, site: values.get("site"), observed_on: values.get("observed_on"),
           start_time: values.get("start_time"), duration_minutes: Number(values.get("duration_minutes")),
           standardized_complete: values.has("standardized_complete"),
+          habitat_notes: values.get("habitat_notes"), follow_up: values.get("follow_up"),
           counts: Object.fromEntries(rows.map(row => [row.species.trim(), Number(row.count)])),
         }),
       });
@@ -161,6 +183,10 @@ export function SurveyJournal({ source }: { source: Source }) {
               <button className="secondary" type="button" disabled={rows.length >= 200}
                 onClick={() => setRows(items => [...items, { id: crypto.randomUUID(), species: "", count: "" }])}>Add species</button>
               {rows.length === 0 && <p className="note">Leave the list empty for a complete survey with zero confirmed birds.</p>}
+              <label>Habitat observations <small>Optional. Describe visible conditions, such as litter or bank erosion.</small>
+                <textarea name="habitat_notes" rows={2} maxLength={500} /></label>
+              <label>Suggested follow-up <small>Optional. Record an action or something to check during a repeat visit.</small>
+                <textarea name="follow_up" rows={2} maxLength={500} /></label>
               <label className="check"><input type="checkbox" name="standardized_complete" required /> I reviewed the complete checklist.</label>
               <button>{busy ? "Working…" : `Save ${source} survey`}</button>
             </fieldset>
@@ -178,6 +204,15 @@ export function SurveyJournal({ source }: { source: Source }) {
             <dl className="stats">
               {metrics.map(([metric, label]) => <div key={metric}><dt>{label}</dt><dd>{measured(report.summary[metric])}</dd></div>)}
             </dl>
+            <section className="survey-impact" aria-labelledby="survey-impact-heading">
+              <h4 id="survey-impact-heading">Environmental impact and follow-up</h4>
+              <p>{impactContext(report)} {impactEvidence}</p>
+              {(report.survey.habitat_notes || report.survey.follow_up) && <dl className="impact-notes">
+                {report.survey.habitat_notes && <><dt>Habitat observations</dt><dd>{report.survey.habitat_notes}</dd></>}
+                {report.survey.follow_up && <><dt>Suggested follow-up</dt><dd>{report.survey.follow_up}</dd></>}
+              </dl>}
+              <ul>{targets.map(target => <li key={target.id}><a href={target.link}>SDG {target.id}</a> {target.purpose}</li>)}</ul>
+            </section>
             <button type="button" onClick={() => exportReport(report)}>Download survey report</button>
           </div> : <p>Save or open a survey to see the report.</p>}
         </section>
